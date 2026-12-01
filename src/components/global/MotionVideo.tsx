@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { useContent } from "./LanguageProvider";
 
 type MotionVideoProps = {
   className?: string;
@@ -17,6 +18,7 @@ export default function MotionVideo({
   label,
   lazy = false,
 }: MotionVideoProps) {
+  const c = useContent();
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -77,7 +79,7 @@ export default function MotionVideo({
       tabIndex={-1}
     >
       <source src={videoSrc} type="video/mp4" />
-      Your browser does not support video playback.
+      {c.common.videoFallback}
     </video>
   );
 }

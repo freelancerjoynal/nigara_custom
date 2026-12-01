@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { en } from "@/content";
 import BrandMarquee from "@/components/global/BrandMarquee";
 import {
   ClientsSection,
@@ -17,9 +18,8 @@ import {
 } from "@/components/home";
 
 export const metadata: Metadata = {
-  title: "Custom Branded Drinking Water in Bangladesh",
-  description:
-    "Your Brand. Your Bottle. Your Identity. Niagara Custom Water helps businesses present their own logo, brand name and design on customized water bottle labels.",
+  title: en.pages.home.title,
+  description: en.pages.home.description,
   alternates: { canonical: "/" },
 };
 

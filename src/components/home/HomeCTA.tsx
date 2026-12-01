@@ -1,8 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import CTALink from "@/components/global/CTALink";
-import { siteConfig } from "@/data/site";
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function HomeCTA() {
+  const c = useContent();
+  const { cta } = c.home;
+
   return (
     <section className="section home-cta">
       <div className="shell">
@@ -18,19 +23,16 @@ export default function HomeCTA() {
           <div className="home-cta__content">
             <p className="eyebrow">
               <span className="eyebrow__dot" aria-hidden="true" />
-              Ready when you are
+              {cta.eyebrow}
             </p>
             <h2 className="section-title">
-              Start Your Custom Branding Journey <span className="text-gold">Today!</span>
+              {cta.title.before}<span className="text-gold">{cta.title.accent}</span>
             </h2>
-            <p>
-              Tell us about your business, share your brand details and let&apos;s design a bottle
-              your customers will remember.
-            </p>
+            <p>{cta.description}</p>
             <div className="home-cta__actions">
-              <CTALink href="/contact">Contact us</CTALink>
-              <a className="text-link" href={`tel:${siteConfig.phoneInternational}`}>
-                Or call {siteConfig.phone}
+              <CTALink href="/contact">{cta.contact}</CTALink>
+              <a className="text-link" href={`tel:${c.site.phoneInternational}`}>
+                {cta.orCall} {c.site.phone}
               </a>
             </div>
           </div>

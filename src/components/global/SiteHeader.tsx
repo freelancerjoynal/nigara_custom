@@ -4,14 +4,16 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { navigation, siteConfig, whatsappQuoteUrl } from "@/data/site";
 import { closeMenu, toggleMenu, toggleSnow } from "@/store/slices/uiSlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
+import { useContent } from "./LanguageProvider";
+import LanguageSwitcher from "./LanguageSwitcher";
 import BrandMark from "./BrandMark";
 import WhatsAppChat from "./WhatsAppChat";
 import WhatsAppIcon from "./WhatsAppIcon";
 
 export default function SiteHeader() {
+  const c = useContent();
   const pathname = usePathname();
   const dispatch = useAppDispatch();
   const menuOpen = useAppSelector((state) => state.ui.menuOpen);
@@ -52,8 +54,8 @@ export default function SiteHeader() {
       <div className="shell site-header__inner">
         <BrandMark />
 
-        <nav className="site-nav" aria-label="Primary navigation">
-          {navigation.map((item) => {
+        <nav className="site-nav" aria-label={c.common.primaryNavigation}>
+          {c.navigation.map((item) => {
             const active = !item.href.includes("#") && pathname === item.href;
             return (
               <Link
@@ -74,8 +76,8 @@ export default function SiteHeader() {
             className="snow-toggle"
             onClick={() => dispatch(toggleSnow())}
             aria-pressed={snowEnabled}
-            aria-label={snowEnabled ? "Turn off snow animation" : "Turn on snow animation"}
-            title={snowEnabled ? "Snow animation on" : "Snow animation off"}
+            aria-label={snowEnabled ? c.common.snowOn : c.common.snowOff}
+            title={snowEnabled ? c.common.snowOnTitle : c.common.snowOffTitle}
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path
@@ -86,15 +88,16 @@ export default function SiteHeader() {
               />
             </svg>
           </button>
+          <LanguageSwitcher />
           <a
-            href={whatsappQuoteUrl}
+            href={c.whatsapp.quoteUrl}
             className="header-cta"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Get a Quote on WhatsApp"
+            aria-label={c.common.getQuoteAria}
           >
             <WhatsAppIcon className="header-cta__icon" />
-            Get a Quote
+            {c.common.getQuote}
           </a>
           <button
             type="button"
@@ -102,7 +105,7 @@ export default function SiteHeader() {
             onClick={() => dispatch(toggleMenu())}
             aria-expanded={menuOpen}
             aria-controls="mobile-navigation"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={menuOpen ? c.common.closeMenu : c.common.openMenu}
           >
             <span className={menuOpen ? "menu-button__bar is-open" : "menu-button__bar"} />
             <span className={menuOpen ? "menu-button__bar is-open" : "menu-button__bar"} />
@@ -118,7 +121,7 @@ export default function SiteHeader() {
         <div className="mobile-nav__top">
           <Image
             src="/pictures/logo-transparent.png"
-            alt="Niagara Custom Water"
+            alt={c.site.name}
             width={880}
             height={1202}
             className="mobile-nav__logo"
@@ -128,7 +131,7 @@ export default function SiteHeader() {
             type="button"
             className="mobile-nav__close"
             onClick={() => dispatch(closeMenu())}
-            aria-label="Close menu"
+            aria-label={c.common.closeMenu}
           >
             <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
               <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -136,8 +139,8 @@ export default function SiteHeader() {
           </button>
         </div>
 
-        <nav aria-label="Mobile navigation">
-          {navigation.map((item) => (
+        <nav aria-label={c.common.mobileNavigation}>
+          {c.navigation.map((item) => (
             <Link
               key={item.href}
               href={item.href}
@@ -150,32 +153,32 @@ export default function SiteHeader() {
             </Link>
           ))}
           <a
-            href={whatsappQuoteUrl}
+            href={c.whatsapp.quoteUrl}
             className="btn btn--primary mobile-nav__cta"
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Get a Quote on WhatsApp"
+            aria-label={c.common.getQuoteAria}
           >
             <WhatsAppIcon className="mobile-nav__cta-icon" />
-            Get a Quote
+            {c.common.getQuote}
           </a>
           <WhatsAppChat inline />
         </nav>
 
         <div className="mobile-nav__bottom">
-          <p className="mobile-nav__tagline">{siteConfig.tagline}</p>
+          <p className="mobile-nav__tagline">{c.site.tagline}</p>
           <div className="mobile-nav__contact">
-            <a href={`tel:${siteConfig.phoneInternational}`}>{siteConfig.phone}</a>
+            <a href={`tel:${c.site.phoneInternational}`}>{c.site.phone}</a>
             <span aria-hidden="true">•</span>
             <a
-              href={whatsappQuoteUrl}
+              href={c.whatsapp.quoteUrl}
               target="_blank"
               rel="noopener noreferrer"
             >
-              WhatsApp &amp; Direct Orders
+              {c.common.whatsappDirectOrders}
             </a>
           </div>
-          <p className="mobile-nav__address">{siteConfig.address}</p>
+          <p className="mobile-nav__address">{c.site.address}</p>
         </div>
       </div>
     </header>

@@ -2,23 +2,25 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
-import { galleryImages } from "@/data/site";
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function GalleryShowcase() {
+  const c = useContent();
+  const images = c.data.galleryImages;
   const [activeIndex, setActiveIndex] = useState<number | null>(null);
-  const active = activeIndex === null ? null : galleryImages[activeIndex];
+  const active = activeIndex === null ? null : (images[activeIndex] ?? null);
 
   const close = useCallback(() => setActiveIndex(null), []);
   const previous = useCallback(() => {
     setActiveIndex((current) =>
-      current === null ? null : (current - 1 + galleryImages.length) % galleryImages.length,
+      current === null ? null : (current - 1 + images.length) % images.length,
     );
-  }, []);
+  }, [images.length]);
   const next = useCallback(() => {
     setActiveIndex((current) =>
-      current === null ? null : (current + 1) % galleryImages.length,
+      current === null ? null : (current + 1) % images.length,
     );
-  }, []);
+  }, [images.length]);
 
   useEffect(() => {
     if (activeIndex === null) return;
@@ -30,9 +32,11 @@ export default function GalleryShowcase() {
     document.addEventListener("keydown", onKeyDown);
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
+    window.dispatchEvent(new Event("app:lock-scroll"));
     return () => {
       document.removeEventListener("keydown", onKeyDown);
       document.body.style.overflow = previousOverflow;
+      window.dispatchEvent(new Event("app:unlock-scroll"));
     };
   }, [activeIndex, close, previous, next]);
 
@@ -40,13 +44,13 @@ export default function GalleryShowcase() {
     <section className="section gallery-section">
       <div className="shell">
         <div className="gallery-grid">
-          {galleryImages.map((image, index) => (
+          {images.map((image, index) => (
             <button
               type="button"
               className={index === 0 ? "gallery-tile gallery-tile--featured" : "gallery-tile"}
               key={image.src}
               onClick={() => setActiveIndex(index)}
-              aria-label={`Open image ${index + 1}: ${image.title}`}
+              aria-label={`${c.gallery.openImage} ${index + 1}: ${image.title}`}
             >
               <Image
                 src={image.src}
@@ -55,16 +59,13 @@ export default function GalleryShowcase() {
                 sizes="(max-width: 700px) 46vw, (max-width: 1100px) 31vw, 280px"
               />
               <span className="gallery-tile__overlay">
-                <span className="gallery-tile__index">0{index + 1}</span>
+                <span className="gallery-tile__index">{String(index + 1).padStart(2, "0")}</span>
                 <span className="gallery-tile__title">{image.title}</span>
               </span>
             </button>
           ))}
         </div>
-        <p className="gallery-note">
-          Custom labels, your logo and your brand colors — every bottle is an opportunity to be
-          remembered.
-        </p>
+        <p className="gallery-note">{c.gallery.note}</p>
       </div>
 
       {active ? (
@@ -75,7 +76,7 @@ export default function GalleryShowcase() {
           aria-label={active.title}
           onClick={close}
         >
-          <button type="button" className="lightbox__close" onClick={close} aria-label="Close image">
+          <button type="button" className="lightbox__close" onClick={close} aria-label={c.gallery.closeImage}>
             ✕
           </button>
           <button
@@ -85,7 +86,7 @@ export default function GalleryShowcase() {
               event.stopPropagation();
               previous();
             }}
-            aria-label="Previous image"
+            aria-label={c.gallery.previousImage}
           >
             ←
           </button>
@@ -102,7 +103,7 @@ export default function GalleryShowcase() {
               <h2>{active.title}</h2>
               <p>{active.caption}</p>
               <span>
-                {(activeIndex ?? 0) + 1} / {galleryImages.length}
+                {(activeIndex ?? 0) + 1} / {images.length}
               </span>
             </div>
           </div>
@@ -113,7 +114,7 @@ export default function GalleryShowcase() {
               event.stopPropagation();
               next();
             }}
-            aria-label="Next image"
+            aria-label={c.gallery.nextImage}
           >
             →
           </button>

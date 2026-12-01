@@ -1,8 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import SectionHeading from "@/components/global/SectionHeading";
-import { reasons } from "@/data/site";
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function WhyNiagara() {
+  const c = useContent();
+  const { why } = c.home;
+
   return (
     <section className="section section--why">
       <div className="why-bg" aria-hidden="true">
@@ -10,17 +15,17 @@ export default function WhyNiagara() {
       </div>
       <div className="shell">
         <SectionHeading
-          eyebrow="Why Niagara"
+          eyebrow={why.eyebrow}
           title={
             <>
-              Small bottle. <span className="text-gold">Serious branding.</span>
+              {why.title.before}<span className="text-gold">{why.title.accent}</span>
             </>
           }
-          description="A simple, practical way to make your business look more considered at every customer touchpoint."
+          description={why.description}
         />
 
         <div className="why-cards">
-          {reasons.map((reason) => (
+          {c.data.reasons.map((reason) => (
             <article className="why-card-dark" key={reason.title}>
               <span className="why-card-dark__icon" aria-hidden="true">✦</span>
               <h3>{reason.title}</h3>

@@ -1,6 +1,8 @@
+"use client";
+
 import Image from "next/image";
 import SectionHeading from "@/components/global/SectionHeading";
-import { services } from "@/data/site";
+import { useContent } from "@/components/global/LanguageProvider";
 
 const serviceStyles = [
   { className: "service-card--blue", icon: "◆", image: "/pictures/4.jpeg" },
@@ -12,26 +14,27 @@ const serviceStyles = [
 ];
 
 export default function ColorfulServices() {
+  const c = useContent();
+  const { services } = c.home;
+
   return (
     <section className="section section--services" id="services">
       <div className="shell">
         <div className="section__head-row">
           <SectionHeading
-            eyebrow="What we do"
+            eyebrow={services.eyebrow}
             title={
               <>
-                Branding water for <span className="text-gold">every table.</span>
+                {services.title.before}<span className="text-gold">{services.title.accent}</span>
               </>
             }
-            description="One simple idea, adapted to the way different businesses serve their customers."
+            description={services.description}
           />
-          <p className="section-side-note">
-            Custom bottle labels for modern businesses across Bangladesh.
-          </p>
+          <p className="section-side-note">{services.sideNote}</p>
         </div>
 
         <div className="service-showcase">
-          {services.map((service, index) => {
+          {c.data.services.map((service, index) => {
             const style = serviceStyles[index % serviceStyles.length];
             return (
               <article className={`service-showcase__card ${style.className}`} key={service.number}>

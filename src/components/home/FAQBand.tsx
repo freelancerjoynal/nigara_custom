@@ -1,44 +1,31 @@
-import SectionHeading from "@/components/global/SectionHeading";
+"use client";
 
-const faqs = [
-  {
-    q: "Can I use my own logo and colors?",
-    a: "Yes. We build the label around your logo, brand colors, business name, and the details you want on the bottle.",
-  },
-  {
-    q: "Who is this service for?",
-    a: "Restaurants, hotels, cafés, offices, event organizers, corporate teams, and anyone who wants branded bottles.",
-  },
-  {
-    q: "How do I start an order?",
-    a: "Contact us, share your brand details, choose your quantity, approve the design, then confirm the final order details.",
-  },
-  {
-    q: "Can these be used for events?",
-    a: "Absolutely. They work well for weddings, parties, exhibitions, seminars, corporate gatherings, and special occasions.",
-  },
-];
+import SectionHeading from "@/components/global/SectionHeading";
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function FAQBand() {
+  const c = useContent();
+  const { faq } = c.home;
+
   return (
     <section className="section section--faq">
       <div className="shell faq-grid">
         <div className="faq-grid__copy">
           <SectionHeading
-            eyebrow="Quick answers"
+            eyebrow={faq.eyebrow}
             title={
               <>
-                Questions, <span className="text-gold">answered simply.</span>
+                {faq.title.before}<span className="text-gold">{faq.title.accent}</span>
               </>
             }
-            description="If you are planning your first custom bottle order, here are the basics most clients ask before getting started."
+            description={faq.description}
           />
         </div>
         <div className="faq-list">
-          {faqs.map((item) => (
-            <details className="faq-item" key={item.q}>
-              <summary>{item.q}</summary>
-              <p>{item.a}</p>
+          {faq.items.map((item) => (
+            <details className="faq-item" key={item.question}>
+              <summary>{item.question}</summary>
+              <p>{item.answer}</p>
             </details>
           ))}
         </div>

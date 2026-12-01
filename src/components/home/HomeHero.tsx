@@ -1,20 +1,14 @@
+"use client";
+
 import CTALink from "@/components/global/CTALink";
 import MotionVideo from "@/components/global/MotionVideo";
+import { useContent } from "@/components/global/LanguageProvider";
 import ClientShowcase from "./ClientShowcase";
 
-const heroPoints = [
-  { icon: "◈", label: "Your logo, your colors" },
-  { icon: "✦", label: "Made for every business" },
-  { icon: "❄", label: "Crisp, cold presentation" },
-];
-
-const heroStats = [
-  { value: "6", label: "Business sectors served" },
-  { value: "100%", label: "Custom label focus" },
-  { value: "1", label: "Bottle, endless identity" },
-];
-
 export default function HomeHero() {
+  const c = useContent();
+  const { hero } = c.home;
+
   return (
     <section className="hero">
       <div className="hero__backdrop" aria-hidden="true">
@@ -26,26 +20,23 @@ export default function HomeHero() {
       <div className="shell hero__grid">
         <div className="hero__copy">
           <p className="hero__kicker">
-            <span aria-hidden="true" /> Premium custom bottled water · Bangladesh
+            <span aria-hidden="true" /> {hero.kicker}
           </p>
           <h1 className="hero__title">
-            Your Brand.
-            <span className="hero__title-gold">Your Bottle.</span>
-            <span className="hero__title-white">Your Identity.</span>
+            {hero.titleLines[0]}
+            <span className="hero__title-gold">{hero.titleLines[1]}</span>
+            <span className="hero__title-white">{hero.titleLines[2]}</span>
           </h1>
-          <p className="hero__lead">
-            Turn an everyday bottle of water into a memorable brand experience. Niagara Custom Water
-            creates personalized drinking water bottles with your logo, name, colors and design.
-          </p>
+          <p className="hero__lead">{hero.lead}</p>
           <div className="hero__actions">
-            <CTALink href="/contact">Start your order</CTALink>
+            <CTALink href="/contact">{hero.primaryCta}</CTALink>
             <CTALink href="/about" variant="ghost">
-              Discover Niagara
+              {hero.secondaryCta}
             </CTALink>
           </div>
 
           <ul className="hero__points">
-            {heroPoints.map((point) => (
+            {hero.points.map((point) => (
               <li key={point.label}>
                 <span aria-hidden="true">{point.icon}</span>
                 {point.label}
@@ -54,7 +45,7 @@ export default function HomeHero() {
           </ul>
         </div>
 
-        <div className="hero__visual" aria-label="Custom branded client bottles">
+        <div className="hero__visual" aria-label={hero.visualAria}>
           <div className="hero__ring hero__ring--one" aria-hidden="true" />
           <div className="hero__ring hero__ring--two" aria-hidden="true" />
           <div className="hero__glow" aria-hidden="true" />
@@ -62,24 +53,24 @@ export default function HomeHero() {
           <div className="hero__float hero__float--label">
             <span className="hero__float-dot" aria-hidden="true" />
             <span>
-              <strong>REAL CLIENT LABELS</strong>
-              <small>Made for your brand</small>
+              <strong>{hero.realClientLabels}</strong>
+              <small>{hero.madeForYourBrand}</small>
             </span>
           </div>
           <div className="hero__float hero__float--cold">
             <span aria-hidden="true">❄</span>
-            Mountain cold
+            {hero.mountainCold}
           </div>
           <div className="hero__price-tag">
-            <small>Starting from</small>
-            <strong>Custom quote</strong>
+            <small>{hero.startingFrom}</small>
+            <strong>{hero.customQuote}</strong>
           </div>
         </div>
       </div>
 
       <div className="shell hero__footer">
         <div className="hero__stats">
-          {heroStats.map((stat) => (
+          {hero.stats.map((stat) => (
             <div className="hero__stat" key={stat.label}>
               <strong>{stat.value}</strong>
               <span>{stat.label}</span>
@@ -87,7 +78,7 @@ export default function HomeHero() {
           ))}
         </div>
         <a className="hero__scroll" href="#intro">
-          <span>Scroll to explore</span>
+          <span>{hero.scrollToExplore}</span>
           <span className="hero__scroll-line" aria-hidden="true" />
         </a>
       </div>

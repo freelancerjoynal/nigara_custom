@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import { en } from "@/content";
 import { PolicyContent, PolicyHero } from "@/components/privacy";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
-  description:
-    "How Niagara Custom Water collects, uses and protects information you share when requesting customized branded water bottles.",
+  title: en.pages.privacy.title,
+  description: en.pages.privacy.description,
   alternates: { canonical: "/privacy-policy" },
 };
 

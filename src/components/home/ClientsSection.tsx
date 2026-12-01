@@ -3,10 +3,11 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import SectionHeading from "@/components/global/SectionHeading";
-import { clientStories } from "@/data/clientStories";
-import { whatsappQuoteUrl } from "@/data/site";
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function ClientsSection() {
+  const c = useContent();
+  const stories = c.data.clientStories;
   const [selected, setSelected] = useState<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -24,11 +25,11 @@ export default function ClientsSection() {
         setSelected((current) =>
           current === null
             ? null
-            : (current - 1 + clientStories.length) % clientStories.length,
+            : (current - 1 + stories.length) % stories.length,
         );
       } else if (event.key === "ArrowRight") {
         setSelected((current) =>
-          current === null ? null : (current + 1) % clientStories.length,
+          current === null ? null : (current + 1) % stories.length,
         );
       }
     };
@@ -39,20 +40,20 @@ export default function ClientsSection() {
       window.dispatchEvent(new Event("app:unlock-scroll"));
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [selected]);
+  }, [selected, stories.length]);
 
   useEffect(() => {
     if (selected !== null) closeButtonRef.current?.focus();
   }, [selected]);
 
-  const story = selected === null ? null : clientStories[selected];
+  const story = selected === null ? null : stories[selected];
   const reference = selected === null ? "" : String(selected + 1).padStart(2, "0");
 
   const step = (direction: number) => {
     setSelected((current) =>
       current === null
         ? null
-        : (current + direction + clientStories.length) % clientStories.length,
+        : (current + direction + stories.length) % stories.length,
     );
   };
 
@@ -61,32 +62,31 @@ export default function ClientsSection() {
       <div className="shell">
         <div className="section__head-row">
           <SectionHeading
-            eyebrow="Our clients"
+            eyebrow={c.home.clients.eyebrow}
             title={
               <>
-                Real brands. <span className="text-gold">Real bottles.</span>
+                {c.home.clients.title.before}
+                <span className="text-gold">{c.home.clients.title.accent}</span>
               </>
             }
-            description="A closer look at the labels we have created for restaurants, hotels, cafés, offices and special occasions."
+            description={c.home.clients.description}
           />
-          <p className="section-side-note">
-            Select any bottle to open the full client story, project details and feedback.
-          </p>
+          <p className="section-side-note">{c.home.clients.sideNote}</p>
         </div>
 
         <div className="client-grid">
-          {clientStories.map((item, index) => (
+          {stories.map((item, index) => (
             <button
               key={item.id}
               type="button"
               className="client-card"
               onClick={() => setSelected(index)}
-              aria-label={`Open details for ${item.client}`}
+              aria-label={`${c.home.clients.openDetails} ${item.client}`}
             >
               <span className="client-card__inner">
                 <Image
                   src={item.image}
-                  alt={`Custom labelled water bottle for ${item.client}`}
+                  alt={`${c.home.clients.cardAlt} ${item.client}`}
                   fill
                   sizes="(max-width: 700px) 45vw, (max-width: 1200px) 30vw, 20rem"
                 />
@@ -116,7 +116,7 @@ export default function ClientsSection() {
               type="button"
               className="client-modal__close"
               onClick={() => setSelected(null)}
-              aria-label="Close client story"
+              aria-label={c.home.clients.closeStory}
             >
               <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
                 <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
@@ -127,7 +127,7 @@ export default function ClientsSection() {
               <Image
                 key={story.id}
                 src={story.image}
-                alt={`Custom labelled water bottle for ${story.client}`}
+                alt={`${c.home.clients.cardAlt} ${story.client}`}
                 fill
                 sizes="(max-width: 700px) 90vw, 420px"
               />
@@ -136,7 +136,7 @@ export default function ClientsSection() {
             <div className="client-modal__body">
               <p className="eyebrow">
                 <span className="eyebrow__dot" aria-hidden="true" />
-                Client story {reference}
+                {c.home.clients.storyLabel} {reference}
               </p>
               <h2 id="client-modal-title" className="client-modal__title">
                 {story.client}
@@ -146,37 +146,37 @@ export default function ClientsSection() {
 
               <dl className="client-modal__details">
                 <div>
-                  <dt>Reference</dt>
+                  <dt>{c.home.clients.labels.reference}</dt>
                   <dd>{story.id}</dd>
                 </div>
                 <div>
-                  <dt>Sector</dt>
+                  <dt>{c.home.clients.labels.sector}</dt>
                   <dd>{story.sector}</dd>
                 </div>
                 <div>
-                  <dt>Project</dt>
+                  <dt>{c.home.clients.labels.project}</dt>
                   <dd>{story.project}</dd>
                 </div>
                 <div>
-                  <dt>Label style</dt>
+                  <dt>{c.home.clients.labels.labelStyle}</dt>
                   <dd>{story.label}</dd>
                 </div>
               </dl>
 
               <div className="client-modal__actions">
                 <button type="button" className="client-modal__nav" onClick={() => step(-1)}>
-                  ← Previous
+                  {c.home.clients.previous}
                 </button>
                 <button type="button" className="client-modal__nav" onClick={() => step(1)}>
-                  Next story →
+                  {c.home.clients.next}
                 </button>
                 <a
-                  href={whatsappQuoteUrl}
+                  href={c.whatsapp.quoteUrl}
                   className="btn btn--primary client-modal__order"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  Start your own bottle
+                  {c.home.clients.order}
                 </a>
               </div>
             </div>

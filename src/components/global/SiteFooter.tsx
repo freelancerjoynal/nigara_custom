@@ -1,55 +1,56 @@
+"use client";
+
 import Link from "next/link";
-import { navigation, siteConfig } from "@/data/site";
+import { useContent } from "./LanguageProvider";
 import BrandMark from "./BrandMark";
 
 export default function SiteFooter() {
+  const c = useContent();
+
   return (
     <footer className="site-footer">
       <div className="shell">
         <div className="footer__grid">
           <div className="footer__brand">
             <BrandMark variant="footer" />
-            <p>
-              Customized branded drinking water for restaurants, hotels, cafés, offices and
-              events across Bangladesh.
-            </p>
-            <p className="footer__tagline">{siteConfig.tagline}</p>
+            <p>{c.footer.description}</p>
+            <p className="footer__tagline">{c.site.tagline}</p>
           </div>
 
           <div className="footer__column">
-            <h2 className="footer__heading">Explore</h2>
+            <h2 className="footer__heading">{c.footer.explore}</h2>
             <ul>
-              {navigation.map((item) => (
+              {c.navigation.map((item) => (
                 <li key={item.href}>
                   <Link href={item.href}>{item.label}</Link>
                 </li>
               ))}
               <li>
-                <Link href="/privacy-policy">Privacy Policy</Link>
+                <Link href="/privacy-policy">{c.common.privacyPolicy}</Link>
               </li>
             </ul>
           </div>
 
           <div className="footer__column">
-            <h2 className="footer__heading">Business Contact</h2>
+            <h2 className="footer__heading">{c.footer.businessContact}</h2>
             <ul>
               <li>
-                <a href={`tel:${siteConfig.phoneInternational}`}>{siteConfig.phone}</a>
+                <a href={`tel:${c.site.phoneInternational}`}>{c.site.phone}</a>
               </li>
               <li>
-                <a href={siteConfig.whatsapp} target="_blank" rel="noopener noreferrer">
-                  WhatsApp &amp; Direct Orders
+                <a href={c.site.whatsapp} target="_blank" rel="noopener noreferrer">
+                  {c.footer.whatsappDirectOrders}
                 </a>
               </li>
-              <li className="footer__address">{siteConfig.address}</li>
+              <li className="footer__address">{c.site.address}</li>
             </ul>
           </div>
         </div>
 
         <div className="footer__bottom">
-          <p>© 2026 {siteConfig.name}. All rights reserved.</p>
+          <p>{c.footer.copyright}</p>
           <p>
-            Made by{" "}
+            {c.footer.madeBy}{" "}
             <a href="https://uddoktafly.com" target="_blank" rel="noopener noreferrer">
               uddoktafly.com
             </a>

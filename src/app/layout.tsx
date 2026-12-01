@@ -1,44 +1,46 @@
 import type { Metadata, Viewport } from "next";
+import { Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import "lenis/dist/lenis.css";
 import Atmosphere from "@/components/global/Atmosphere";
+import LanguagePrompt from "@/components/global/LanguagePrompt";
+import { LanguageProvider } from "@/components/global/LanguageProvider";
 import SmoothScroll from "@/components/global/SmoothScroll";
 import StoreProvider from "@/components/global/StoreProvider";
-import { siteConfig } from "@/data/site";
+import { en } from "@/content";
+
+const hind = Hind_Siliguri({
+  subsets: ["bengali", "latin", "latin-ext"],
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-hind",
+  display: "swap",
+});
+
+const site = en.site;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
+  metadataBase: new URL(site.url),
   title: {
-    default: `${siteConfig.shortName} | Custom Branded Drinking Water in Bangladesh`,
-    template: `%s | ${siteConfig.shortName}`,
+    default: en.meta.defaultTitle,
+    template: en.meta.titleTemplate,
   },
-  description:
-    "Niagara Custom Water creates customized branded drinking water bottles for restaurants, hotels, cafés, corporate offices and events. Your bottle, your brand.",
-  keywords: [
-    "custom water bottles",
-    "branded drinking water Bangladesh",
-    "customized bottle labels",
-    "restaurant water branding",
-    "corporate water bottles Dhaka",
-    "Niagara Custom Water",
-  ],
-  applicationName: siteConfig.name,
-  authors: [{ name: siteConfig.name }],
+  description: en.meta.description,
+  keywords: en.meta.keywords,
+  applicationName: site.name,
+  authors: [{ name: site.name }],
   alternates: { canonical: "/" },
   openGraph: {
     type: "website",
-    locale: "en_US",
-    url: siteConfig.url,
-    siteName: siteConfig.name,
-    title: `${siteConfig.shortName} | Your Bottle, Your Brand`,
-    description:
-      "Turn ordinary bottled water into a branded experience with custom labels featuring your logo, business name and design.",
+    locale: en.ogLocale,
+    url: site.url,
+    siteName: site.name,
+    title: en.meta.ogTitle,
+    description: en.meta.ogDescription,
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.shortName} | Your Bottle, Your Brand`,
-    description:
-      "Customized branded drinking water bottles for businesses across Bangladesh.",
+    title: en.meta.twitterTitle,
+    description: en.meta.twitterDescription,
   },
   robots: { index: true, follow: true },
 };
@@ -52,35 +54,38 @@ export const viewport: Viewport = {
 const structuredData = {
   "@context": "https://schema.org",
   "@type": "Organization",
-  name: siteConfig.name,
-  alternateName: siteConfig.shortName,
-  url: siteConfig.url,
-  slogan: siteConfig.tagline,
-  telephone: siteConfig.phoneInternational,
+  name: site.name,
+  alternateName: site.shortName,
+  url: site.url,
+  slogan: site.tagline,
+  telephone: site.phoneInternational,
   address: {
     "@type": "PostalAddress",
-    streetAddress: "Kazi Nazrul Islam Avenue, Bangla Motor",
-    addressLocality: "Dhaka",
+    streetAddress: en.meta.streetAddress,
+    addressLocality: en.meta.addressLocality,
     addressCountry: "BD",
   },
   contactPoint: {
     "@type": "ContactPoint",
-    telephone: siteConfig.phoneInternational,
-    contactType: "customer service",
+    telephone: site.phoneInternational,
+    contactType: en.meta.contactType,
     areaServed: "BD",
   },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" className={`${hind.variable} lang-en`}>
       <body>
-        <SmoothScroll>
-          <StoreProvider>
-            <Atmosphere />
-            <div className="site-shell">{children}</div>
-          </StoreProvider>
-        </SmoothScroll>
+        <LanguageProvider>
+          <SmoothScroll>
+            <StoreProvider>
+              <Atmosphere />
+              <div className="site-shell">{children}</div>
+            </StoreProvider>
+          </SmoothScroll>
+          <LanguagePrompt />
+        </LanguageProvider>
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}

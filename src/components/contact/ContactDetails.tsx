@@ -1,6 +1,11 @@
-import { siteConfig } from "@/data/site";
+"use client";
+
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function ContactDetails() {
+  const c = useContent();
+  const { details } = c.contact;
+
   return (
     <section className="section section--tinted">
       <div className="shell">
@@ -9,10 +14,10 @@ export default function ContactDetails() {
             <span className="contact-card__icon" aria-hidden="true">
               ☎
             </span>
-            <h2>Business Contact</h2>
-            <p>Call us to discuss your branding requirements.</p>
-            <a className="contact-card__link" href={`tel:${siteConfig.phoneInternational}`}>
-              {siteConfig.phone}
+            <h2>{details.businessContact.title}</h2>
+            <p>{details.businessContact.description}</p>
+            <a className="contact-card__link" href={`tel:${c.site.phoneInternational}`}>
+              {details.businessContact.link}
             </a>
           </article>
 
@@ -20,15 +25,15 @@ export default function ContactDetails() {
             <span className="contact-card__icon" aria-hidden="true">
               ↗
             </span>
-            <h2>WhatsApp &amp; Direct Orders</h2>
-            <p>Contact us for customized orders and business inquiries.</p>
+            <h2>{details.whatsapp.title}</h2>
+            <p>{details.whatsapp.description}</p>
             <a
               className="contact-card__link"
-              href={siteConfig.whatsapp}
+              href={c.site.whatsapp}
               target="_blank"
               rel="noopener noreferrer"
             >
-              Open WhatsApp
+              {details.whatsapp.link}
             </a>
           </article>
 
@@ -36,15 +41,12 @@ export default function ContactDetails() {
             <span className="contact-card__icon" aria-hidden="true">
               ◈
             </span>
-            <h2>Business Address</h2>
-            <p>Find us at:</p>
-            <p className="contact-card__address">{siteConfig.address}</p>
+            <h2>{details.address.title}</h2>
+            <p>{details.address.description}</p>
+            <p className="contact-card__address">{c.site.address}</p>
           </article>
         </div>
-        <p className="contact-details__note">
-          Facebook <span aria-hidden="true">|</span> WhatsApp <span aria-hidden="true">|</span> Website
-          Contact Form
-        </p>
+        <p className="contact-details__note">{details.note}</p>
       </div>
     </section>
   );

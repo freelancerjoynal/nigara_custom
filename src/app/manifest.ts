@@ -1,11 +1,11 @@
 import type { MetadataRoute } from "next";
-import { siteConfig } from "@/data/site";
+import { en } from "@/content";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: siteConfig.name,
-    short_name: siteConfig.shortName,
-    description: "Customized branded drinking water bottles for businesses in Bangladesh.",
+    name: en.site.name,
+    short_name: en.site.shortName,
+    description: en.meta.manifestDescription,
     start_url: "/",
     display: "standalone",
     background_color: "#04121f",

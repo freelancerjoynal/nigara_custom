@@ -1,21 +1,16 @@
-const words = [
-  "YOUR LOGO",
-  "YOUR COLORS",
-  "YOUR BOTTLE",
-  "YOUR BRAND",
-  "RESTAURANTS",
-  "HOTELS & CAFÉS",
-  "CORPORATE EVENTS",
-  "MADE IN BANGLADESH",
-];
+"use client";
+
+import { useContent } from "./LanguageProvider";
 
 export default function BrandMarquee() {
+  const c = useContent();
+
   return (
-    <div className="marquee" aria-label="Custom branding for businesses in Bangladesh">
+    <div className="marquee" aria-label={c.marquee.aria}>
       <div className="marquee__track" aria-hidden="true">
         {[0, 1].map((copy) => (
           <span className="marquee__group" key={copy}>
-            {words.map((word) => (
+            {c.marquee.items.map((word) => (
               <span className="marquee__item" key={`${copy}-${word}`}>
                 {word}
                 <span className="marquee__star">✦</span>

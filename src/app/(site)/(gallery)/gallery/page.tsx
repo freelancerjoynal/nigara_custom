@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
+import { en } from "@/content";
 import { GalleryHero, GalleryShowcase } from "@/components/gallery";
 
 export const metadata: Metadata = {
-  title: "Gallery",
-  description:
-    "Explore custom branded water bottle presentation concepts from Niagara Custom Water — your bottle, your brand.",
+  title: en.pages.gallery.title,
+  description: en.pages.gallery.description,
   alternates: { canonical: "/gallery" },
 };
 

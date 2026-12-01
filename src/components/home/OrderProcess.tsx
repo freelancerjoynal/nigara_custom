@@ -1,23 +1,28 @@
+"use client";
+
 import SectionHeading from "@/components/global/SectionHeading";
-import { orderSteps } from "@/data/site";
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function OrderProcess() {
+  const c = useContent();
+  const { orderProcess } = c.home;
+
   return (
     <section className="section section--tinted">
       <div className="shell">
         <SectionHeading
-          eyebrow="How to order"
+          eyebrow={orderProcess.eyebrow}
           title={
             <>
-              Getting your own customized bottles is <span className="text-gold">simple.</span>
+              {orderProcess.title.before}<span className="text-gold">{orderProcess.title.accent}</span>
             </>
           }
-          description="Six clear steps from your first message to delivery at your door."
+          description={orderProcess.description}
           align="center"
         />
 
         <ol className="step-grid">
-          {orderSteps.map((step) => (
+          {c.data.orderSteps.map((step) => (
             <li className="step-card" key={step.number}>
               <span className="step-card__number">{step.number}</span>
               <h3>{step.title}</h3>

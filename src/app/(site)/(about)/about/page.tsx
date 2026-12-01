@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { en } from "@/content";
 import {
   AboutHero,
   AboutServices,
@@ -8,9 +9,8 @@ import {
 } from "@/components/about";
 
 export const metadata: Metadata = {
-  title: "About Us",
-  description:
-    "About Niagara Custom Water — a customized bottled drinking water branding and supply business based in Bangladesh. Our philosophy: Your Bottle, Your Brand.",
+  title: en.pages.about.title,
+  description: en.pages.about.description,
   alternates: { canonical: "/about" },
 };
 

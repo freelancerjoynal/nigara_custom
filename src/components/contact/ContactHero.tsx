@@ -1,11 +1,17 @@
+"use client";
+
 import PageHero from "@/components/global/PageHero";
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function ContactHero() {
+  const c = useContent();
+  const { hero } = c.contact;
+
   return (
     <PageHero
-      eyebrow="Get in touch"
-      title="Let's put your brand on every bottle."
-      description="Get in touch with Niagara Custom Water and tell us about your requirements. Share your business name, logo, preferred colors and design ideas — we'll take it from there."
+      eyebrow={hero.eyebrow}
+      title={hero.title}
+      description={hero.description}
     />
   );
 }

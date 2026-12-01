@@ -2,13 +2,15 @@
 
 import Image from "next/image";
 import { useEffect, useState } from "react";
-import { clientStories } from "@/data/clientStories";
+import { useContent } from "@/components/global/LanguageProvider";
 
 const SLIDE_DURATION = 3000;
 const REVIEW_SIDES = ["right", "left", "left", "right", "right", "left", "right", "left", "left", "right", "left", "right", "right"] as const;
 const REVIEW_TOPS = [18, 58, 34, 62, 22, 50, 30, 66, 16, 54, 38, 26, 60];
 
 export default function ClientShowcase() {
+  const c = useContent();
+  const stories = c.data.clientStories;
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const [restart, setRestart] = useState(0);
@@ -34,19 +36,19 @@ export default function ClientShowcase() {
   useEffect(() => {
     if (paused || reducedMotion) return;
     const timer = window.setInterval(() => {
-      setIndex((current) => (current + 1) % clientStories.length);
+      setIndex((current) => (current + 1) % stories.length);
     }, SLIDE_DURATION);
     return () => window.clearInterval(timer);
-  }, [paused, reducedMotion, restart]);
+  }, [paused, reducedMotion, restart, stories.length]);
 
   const goTo = (nextIndex: number) => {
-    setIndex((nextIndex + clientStories.length) % clientStories.length);
+    setIndex((nextIndex + stories.length) % stories.length);
     setRestart((value) => value + 1);
   };
 
-  const story = clientStories[index];
+  const story = stories[index];
   const number = String(index + 1).padStart(2, "0");
-  const total = String(clientStories.length).padStart(2, "0");
+  const total = String(stories.length).padStart(2, "0");
   const reviewSide = REVIEW_SIDES[index];
   const reviewTop = REVIEW_TOPS[index];
 
@@ -63,7 +65,7 @@ export default function ClientShowcase() {
       <a
         href="#clients"
         className="client-showcase__frame"
-        aria-label="View all client bottle stories"
+        aria-label={c.home.clientShowcase.viewAllAria}
       >
         <span className="client-showcase__border-clip" aria-hidden="true">
           <span className="client-showcase__border" />
@@ -72,18 +74,22 @@ export default function ClientShowcase() {
           <span className="client-showcase__shade" />
         </span>
         <span className="client-showcase__media">
-          <Image
-            key={story.image}
-            src={story.image}
-            alt={`Custom labelled bottle for ${story.client}`}
-            fill
-            sizes="(max-width: 700px) 52vw, 20rem"
-            priority={index === 0}
-            className="client-showcase__image"
-          />
+          {stories.map((item, itemIndex) => (
+            <Image
+              key={item.id}
+              src={item.image}
+              alt={itemIndex === index ? `${c.home.clientShowcase.bottleAlt} ${item.client}` : ""}
+              aria-hidden={itemIndex !== index}
+              fill
+              sizes="(max-width: 700px) 34vw, 16rem"
+              priority={itemIndex === 0}
+              className={`client-showcase__image${itemIndex === index ? " is-active" : ""}`}
+            />
+          ))}
         </span>
         <span className="client-showcase__lip" aria-hidden="true" />
         <span
+          key={index}
           className={`client-showcase__review client-showcase__review--${reviewSide}`}
           style={{ top: `${reviewTop}%` }}
         >
@@ -96,14 +102,14 @@ export default function ClientShowcase() {
         <span className="client-showcase__counter" aria-live="polite">
           {number} / {total}
         </span>
-        <div className="client-showcase__dots" aria-label="Choose a client story">
-          {clientStories.map((item, dotIndex) => (
+        <div className="client-showcase__dots" aria-label={c.home.clientShowcase.chooseStory}>
+          {stories.map((item, dotIndex) => (
             <button
               key={item.id}
               type="button"
               className={`client-showcase__dot${dotIndex === index ? " is-active" : ""}`}
               onClick={() => goTo(dotIndex)}
-              aria-label={`Show client story ${dotIndex + 1}`}
+              aria-label={`${c.home.clientShowcase.showStory} ${dotIndex + 1}`}
               aria-current={dotIndex === index ? "true" : undefined}
             />
           ))}
@@ -111,7 +117,7 @@ export default function ClientShowcase() {
       </div>
 
       <a href="#clients" className="client-showcase__view">
-        View all clients <span aria-hidden="true">↓</span>
+        {c.home.clientShowcase.viewAll} <span aria-hidden="true">↓</span>
       </a>
     </div>
   );

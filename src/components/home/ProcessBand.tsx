@@ -1,8 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import SectionHeading from "@/components/global/SectionHeading";
-import { orderSteps } from "@/data/site";
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function ProcessBand() {
+  const c = useContent();
+  const { process } = c.home;
+
   return (
     <section className="section section--process">
       <div className="shell process-grid">
@@ -10,28 +15,28 @@ export default function ProcessBand() {
           <div className="process-media">
             <Image
               src="/pictures/reference/factory.png"
-              alt="Water production and bottling reference image"
+              alt={process.imageAlt}
               fill
               sizes="(max-width: 900px) 90vw, 520px"
             />
           </div>
           <div className="process-badge">
-            <strong>6 steps</strong>
-            <span>From idea to delivery</span>
+            <strong>{process.badgeValue}</strong>
+            <span>{process.badgeLabel}</span>
           </div>
         </div>
         <div className="process-grid__copy">
           <SectionHeading
-            eyebrow="How it works"
+            eyebrow={process.eyebrow}
             title={
               <>
-                A simple process, <span className="text-gold">a polished result.</span>
+                {process.title.before}<span className="text-gold">{process.title.accent}</span>
               </>
             }
-            description="Getting your own customized bottles is easy. Share your brand details, approve the design, and we take care of the rest."
+            description={process.description}
           />
           <div className="process-steps">
-            {orderSteps.map((step) => (
+            {c.data.orderSteps.map((step) => (
               <div className="process-step" key={step.number}>
                 <span className="process-step__num">{step.number}</span>
                 <div>

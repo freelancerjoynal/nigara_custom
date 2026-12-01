@@ -1,36 +1,32 @@
-import SectionHeading from "@/components/global/SectionHeading";
+"use client";
 
-const missionPoints = [
-  "Make personalized bottled water branding accessible to businesses.",
-  "Help restaurants and hotels create a professional customer experience.",
-  "Provide customized label designs that reflect each client's brand identity.",
-  "Build long-term relationships through reliable service and customer satisfaction.",
-  "Make every bottle a meaningful part of our clients’ branding journey.",
-];
+import SectionHeading from "@/components/global/SectionHeading";
+import { useContent } from "@/components/global/LanguageProvider";
 
 export default function MissionVision() {
+  const c = useContent();
+  const { missionVision } = c.about;
+
   return (
     <section className="section section--tinted">
       <div className="shell">
         <SectionHeading
-          eyebrow="What drives us"
+          eyebrow={missionVision.eyebrow}
           title={
             <>
-              Our <span className="text-ice">Mission &amp; Vision</span>
+              {missionVision.title.before}{" "}
+              <span className="text-ice">{missionVision.title.accent}</span>
             </>
           }
         />
 
         <div className="mission-grid">
           <article className="glass-card mission-card">
-            <span className="mission-card__label">01 / Mission</span>
-            <h3>Strengthening brand identity, one bottle at a time.</h3>
-            <p>
-              Our mission is to help businesses strengthen their brand identity through customized
-              bottled drinking water solutions. We aim to:
-            </p>
+            <span className="mission-card__label">{missionVision.mission.label}</span>
+            <h3>{missionVision.mission.title}</h3>
+            <p>{missionVision.mission.description}</p>
             <ul className="check-list">
-              {missionPoints.map((point) => (
+              {missionVision.mission.points.map((point) => (
                 <li key={point}>
                   <span aria-hidden="true">✓</span>
                   {point}
@@ -40,21 +36,11 @@ export default function MissionVision() {
           </article>
 
           <article className="glass-card mission-card">
-            <span className="mission-card__label">02 / Vision</span>
-            <h3>A trusted name in customized water branding.</h3>
-            <p>
-              Our vision is to become a trusted name in Bangladesh&apos;s customized bottled water
-              branding industry.
-            </p>
-            <p>
-              We want to build a business where every restaurant, café, hotel, and organization can
-              have drinking water bottles representing its own brand.
-            </p>
-            <p>
-              We aspire to expand our customized water bottle solutions across Bangladesh and create
-              new opportunities for businesses to promote their identity in a unique and
-              professional way.
-            </p>
+            <span className="mission-card__label">{missionVision.vision.label}</span>
+            <h3>{missionVision.vision.title}</h3>
+            {missionVision.vision.paragraphs.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
           </article>
         </div>
       </div>
