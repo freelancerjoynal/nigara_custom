@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model SiteSettings {
+  id                 Int      @id @default(1)
+  logoUrl            String?
+  logoPublicId       String?
+  whatsappNumber     String   @default("01740813738")
+  whatsappNumberIntl String   @default("+8801740813738")
+  phone              String   @default("01740813738")
+  phoneIntl          String   @default("+8801740813738")
+  addressEn          String   @default("Bangla Motor, Kazi Nazrul Islam Avenue, Dhaka, Bangladesh")
+  addressBn          String   @default("বাংলা মোটর, কাজী নজরুল ইসলাম এভিনিউ, ঢাকা, বাংলাদেশ")
+  contactEmail       String   @default("contact@niagaracustombd.com")
+  updatedAt          DateTime @updatedAt
+  createdAt          DateTime @default(now())
+}
+
+model ClientStory {
+  id         String   @id @default(cuid())
+  slug       String   @unique
+  imageUrl   String
+  publicId   String?
+  sortOrder  Int      @default(0)
+  active     Boolean  @default(true)
+  nameEn     String
+  nameBn     String
+  sectorEn   String
+  sectorBn   String
+  projectEn  String
+  projectBn  String
+  labelEn    String
+  labelBn    String
+  feedbackEn String
+  feedbackBn String
+  detailEn   String   @db.Text
+  detailBn   String   @db.Text
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Service {
+  id            String   @id @default(cuid())
+  number        String
+  sortOrder     Int      @default(0)
+  active        Boolean  @default(true)
+  titleEn       String
+  titleBn       String
+  descriptionEn String   @db.Text
+  descriptionBn String   @db.Text
+  imageUrl      String?
+  publicId      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+model Product {
+  id        String   @id @default(cuid())
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  titleEn   String
+  titleBn   String
+  noteEn    String   @db.Text
+  noteBn    String   @db.Text
+  imageUrl  String
+  publicId  String?
+  accent    String   @default("blue")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model BlogPost {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  imageUrl  String
+  publicId  String?
+  titleEn   String
+  titleBn   String
+  excerptEn String   @db.Text
+  excerptBn String   @db.Text
+  bodyEn    String   @db.Text
+  bodyBn    String   @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model GalleryImage {
+  id        String   @id @default(cuid())
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  src       String
+  publicId  String?
+  altEn     String
+  altBn     String
+  titleEn   String
+  titleBn   String
+  captionEn String   @db.Text
+  captionBn String   @db.Text
+  width     Int      @default(1200)
+  height    Int      @default(1600)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model ContactSubmission {
+  id        String   @id @default(cuid())
+  name      String
+  business  String
+  email     String
+  phone     String?
+  message   String   @db.Text
+  locale    String?
+  createdAt DateTime @default(now())
+}
+
+model KeepAlive {
+  id        Int      @id @default(1)
+  pingedAt  DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model AdminOtp {
+  id        String   @id @default(cuid())
+  email     String
+  codeHash  String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+}

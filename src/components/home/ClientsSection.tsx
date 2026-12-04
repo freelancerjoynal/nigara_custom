@@ -1,13 +1,20 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import SectionHeading from "@/components/global/SectionHeading";
 import { useContent } from "@/components/global/LanguageProvider";
 
-export default function ClientsSection() {
+type Props = {
+  limit?: number;
+  showAllLink?: boolean;
+};
+
+export default function ClientsSection({ limit, showAllLink = false }: Props) {
   const c = useContent();
   const stories = c.data.clientStories;
+  const visibleStories = typeof limit === "number" ? stories.slice(0, limit) : stories;
   const [selected, setSelected] = useState<number | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -25,11 +32,11 @@ export default function ClientsSection() {
         setSelected((current) =>
           current === null
             ? null
-            : (current - 1 + stories.length) % stories.length,
+            : (current - 1 + visibleStories.length) % visibleStories.length,
         );
       } else if (event.key === "ArrowRight") {
         setSelected((current) =>
-          current === null ? null : (current + 1) % stories.length,
+          current === null ? null : (current + 1) % visibleStories.length,
         );
       }
     };
@@ -40,20 +47,20 @@ export default function ClientsSection() {
       window.dispatchEvent(new Event("app:unlock-scroll"));
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [selected, stories.length]);
+  }, [selected, visibleStories.length]);
 
   useEffect(() => {
     if (selected !== null) closeButtonRef.current?.focus();
   }, [selected]);
 
-  const story = selected === null ? null : stories[selected];
+  const story = selected === null ? null : visibleStories[selected];
   const reference = selected === null ? "" : String(selected + 1).padStart(2, "0");
 
   const step = (direction: number) => {
     setSelected((current) =>
       current === null
         ? null
-        : (current + direction + stories.length) % stories.length,
+        : (current + direction + visibleStories.length) % visibleStories.length,
     );
   };
 
@@ -75,11 +82,11 @@ export default function ClientsSection() {
         </div>
 
         <div className="client-grid">
-          {stories.map((item, index) => (
+          {visibleStories.map((item, index) => (
             <button
               key={item.id}
               type="button"
-              className="client-card"
+              className={`client-card${index >= 4 ? " client-card--desktop-only" : ""}`}
               onClick={() => setSelected(index)}
               aria-label={`${c.home.clients.openDetails} ${item.client}`}
             >
@@ -96,6 +103,14 @@ export default function ClientsSection() {
             </button>
           ))}
         </div>
+
+        {showAllLink ? (
+          <div className="section__actions section__actions--center">
+            <Link href="/clients" className="btn btn--ghost">
+              {c.home.clientShowcase.viewAll} <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+        ) : null}
       </div>
 
       {story ? (

@@ -8,6 +8,7 @@ import { LanguageProvider } from "@/components/global/LanguageProvider";
 import SmoothScroll from "@/components/global/SmoothScroll";
 import StoreProvider from "@/components/global/StoreProvider";
 import { en } from "@/content";
+import { getPublicSiteData } from "@/lib/site-data";
 
 const hind = Hind_Siliguri({
   subsets: ["bengali", "latin", "latin-ext"],
@@ -73,11 +74,12 @@ const structuredData = {
   },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const dynamicData = await getPublicSiteData();
   return (
     <html lang="en" className={`${hind.variable} lang-en`}>
       <body>
-        <LanguageProvider>
+        <LanguageProvider dynamicData={dynamicData}>
           <SmoothScroll>
             <StoreProvider>
               <Atmosphere />

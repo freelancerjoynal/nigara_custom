@@ -192,7 +192,7 @@ export type Content = {
       imageAlts: { main: string; small: string };
     };
     sectors: SectionCopy & {
-      items: { title: string; image: string }[];
+      items: { title: string; image: string; slug?: string; excerpt?: string; body?: string }[];
       note: string;
     };
     why: SectionCopy;

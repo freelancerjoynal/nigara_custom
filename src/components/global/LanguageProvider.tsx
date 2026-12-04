@@ -1,6 +1,6 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+
 import {
   createContext,
   useCallback,
@@ -18,10 +18,13 @@ import {
   type Content,
   type Locale,
 } from "@/content";
+import type { PublicSiteData } from "@/lib/site-data-shared";
+import { localizePublicData, whatsappLinkForNumber } from "@/lib/site-data-shared";
 
 type LanguageContextValue = {
   locale: Locale;
   c: Content;
+  dynamicData: PublicSiteData | null;
   setLocale: (locale: Locale) => void;
   toggleLocale: () => void;
 };
@@ -65,15 +68,63 @@ function pageTitleFor(c: Content, pathname: string) {
   if (pathname.startsWith("/contact")) return c.pages.contact.title;
   if (pathname.startsWith("/gallery")) return c.pages.gallery.title;
   if (pathname.startsWith("/privacy-policy")) return c.pages.privacy.title;
+  if (pathname.startsWith("/clients")) return c.home.clients.title.before + c.home.clients.title.accent;
+  if (pathname.startsWith("/blog/")) return c.home.sectors.title.before + c.home.sectors.title.accent;
   return c.meta.defaultTitle;
 }
 
-export function LanguageProvider({ children }: { children: ReactNode }) {
-  const pathname = usePathname();
+function mergeContent(base: Content, dynamicData: PublicSiteData | null, locale: Locale): Content {
+  if (!dynamicData) return base;
+  const localized = localizePublicData(dynamicData, locale);
+  const settings = dynamicData.settings;
+  const quoteMessage = base.whatsapp.quoteMessage;
+  const chatMessage = base.whatsapp.chatMessage;
+  const merged = structuredClone(base);
+
+  merged.site.phone = settings.phone;
+  merged.site.phoneInternational = settings.phoneIntl;
+  merged.site.whatsapp = `https://wa.me/${settings.whatsappNumberIntl.replace(/[^\d]/g, "") || settings.whatsappNumber.replace(/[^\d]/g, "")}`;
+  merged.site.address = locale === "bn" ? settings.addressBn : settings.addressEn;
+  merged.whatsapp.quoteUrl = whatsappLinkForNumber(settings.whatsappNumberIntl || settings.whatsappNumber, quoteMessage);
+  merged.whatsapp.chatUrl = whatsappLinkForNumber(settings.whatsappNumberIntl || settings.whatsappNumber, chatMessage);
+
+  if (localized.clientStories.length > 0) merged.data.clientStories = localized.clientStories;
+  if (localized.services.length > 0) merged.data.services = localized.services;
+  if (localized.galleryImages.length > 0) merged.data.galleryImages = localized.galleryImages;
+  if (localized.products.length > 0) {
+    merged.home.products.items = localized.products.map((item) => ({
+      title: item.title,
+      note: item.note,
+      image: item.image,
+      accent: item.accent,
+    }));
+  }
+  if (localized.blogPosts.length > 0) {
+    merged.home.sectors.items = localized.blogPosts.map((item) => ({
+      title: item.title,
+      image: item.image,
+      slug: item.slug,
+      excerpt: item.excerpt,
+      body: item.body,
+    })) as typeof merged.home.sectors.items;
+  }
+
+  return merged;
+}
+
+export function LanguageProvider({
+  children,
+  dynamicData = null,
+}: {
+  children: ReactNode;
+  dynamicData?: PublicSiteData | null;
+}) {
+
   const locale = useSyncExternalStore(subscribeToLocale, readLocale, getServerLocale);
+  const c = useMemo(() => mergeContent(content[locale], dynamicData, locale), [locale, dynamicData]);
 
   useEffect(() => {
-    const c = content[locale];
+    const pathname = window.location.pathname;
     const root = document.documentElement;
 
     root.lang = c.htmlLang;
@@ -93,7 +144,7 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
 
     const ogLocale = document.querySelector('meta[property="og:locale"]');
     if (ogLocale) ogLocale.setAttribute("content", c.ogLocale);
-  }, [locale, pathname]);
+  }, [locale, c]);
 
   const setLocale = useCallback((next: Locale) => {
     memoryLocale = next;
@@ -110,8 +161,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [setLocale]);
 
   const value = useMemo<LanguageContextValue>(
-    () => ({ locale, c: content[locale], setLocale, toggleLocale }),
-    [locale, setLocale, toggleLocale],
+    () => ({ locale, c, dynamicData, setLocale, toggleLocale }),
+    [locale, c, dynamicData, setLocale, toggleLocale],
   );
 
   return <LanguageContext.Provider value={value}>{children}</LanguageContext.Provider>;
@@ -127,4 +178,8 @@ export function useLanguage() {
 
 export function useContent() {
   return useLanguage().c;
+}
+
+export function useDynamicData() {
+  return useLanguage().dynamicData;
 }

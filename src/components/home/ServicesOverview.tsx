@@ -5,10 +5,13 @@ import Link from "next/link";
 import SectionHeading from "@/components/global/SectionHeading";
 import { useContent } from "@/components/global/LanguageProvider";
 
-export default function ServicesOverview() {
+type Props = { limit?: number };
+
+export default function ServicesOverview({ limit }: Props) {
   const c = useContent();
   const { services } = c.home;
   const { overview } = services;
+  const items = typeof limit === "number" ? c.data.services.slice(0, limit) : c.data.services;
 
   return (
     <section className="section" id="services">
@@ -44,8 +47,11 @@ export default function ServicesOverview() {
           </div>
 
           <div className="card-grid card-grid--two">
-            {c.data.services.map((service) => (
-              <article className="glass-card service-card" key={service.number}>
+            {items.map((service, index) => (
+              <article
+                className={`glass-card service-card${index >= 4 ? " service-card--desktop-only" : ""}`}
+                key={`${service.number}-${service.title}`}
+              >
                 <span className="service-card__number">{service.number}</span>
                 <h3>{service.title}</h3>
                 <p>{service.description}</p>

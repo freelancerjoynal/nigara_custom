@@ -1,9 +1,9 @@
 "use client";
 
-import type { FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import SectionHeading from "@/components/global/SectionHeading";
 import { useContent } from "@/components/global/LanguageProvider";
-import { prepareInquiry, resetInquiry, setField } from "@/store/slices/inquirySlice";
+import { resetInquiry, setField } from "@/store/slices/inquirySlice";
 import { useAppDispatch, useAppSelector } from "@/store/hooks";
 
 export default function InquiryForm() {
@@ -11,7 +11,9 @@ export default function InquiryForm() {
   const { form } = c.contact;
   const dispatch = useAppDispatch();
   const values = useAppSelector((state) => state.inquiry.fields);
-  const prepared = useAppSelector((state) => state.inquiry.prepared);
+  const [prepared, setPrepared] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const labels = form.labels;
 
   const whatsappMessage = [
@@ -28,9 +30,24 @@ export default function InquiryForm() {
 
   const whatsappHref = `${c.site.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`;
 
-  const onSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    dispatch(prepareInquiry());
+    setLoading(true);
+    setError(null);
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...values, locale: c.locale }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "Failed to send inquiry");
+      setPrepared(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to send inquiry");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -68,7 +85,10 @@ export default function InquiryForm() {
               <button
                 type="button"
                 className="btn btn--ghost"
-                onClick={() => dispatch(resetInquiry())}
+                onClick={() => {
+                  setPrepared(false);
+                  dispatch(resetInquiry());
+                }}
               >
                 {form.edit}
               </button>
@@ -117,8 +137,10 @@ export default function InquiryForm() {
               />
             </div>
 
-            <button type="submit" className="btn btn--primary inquiry-form__submit">
-              {form.submit} <span aria-hidden="true">→</span>
+            {error ? <p style={{ color: "#ffb3b3", margin: 0 }}>{error}</p> : null}
+
+            <button type="submit" className="btn btn--primary inquiry-form__submit" disabled={loading}>
+              {loading ? "..." : form.submit} <span aria-hidden="true">→</span>
             </button>
           </form>
         )}

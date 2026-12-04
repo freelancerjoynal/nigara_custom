@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useContent } from "./LanguageProvider";
+import { useContent, useDynamicData } from "./LanguageProvider";
 
 type BrandMarkProps = {
   variant?: "header" | "footer";
@@ -10,13 +10,15 @@ type BrandMarkProps = {
 
 export default function BrandMark({ variant = "header" }: BrandMarkProps) {
   const c = useContent();
+  const dynamic = useDynamicData();
+  const logoUrl = dynamic?.settings.logoUrl || null;
   const homeAria = `${c.site.name} — ${c.common.home}`;
 
   if (variant === "footer") {
     return (
       <Link href="/" className="brand-mark brand-mark--footer" aria-label={homeAria}>
         <Image
-          src="/pictures/logo-transparent.png"
+          src={logoUrl || "/pictures/logo-transparent.png"}
           alt={c.site.name}
           width={880}
           height={1202}
@@ -30,7 +32,7 @@ export default function BrandMark({ variant = "header" }: BrandMarkProps) {
   return (
     <Link href="/" className="brand-mark brand-mark--header" aria-label={homeAria}>
       <Image
-        src="/pictures/logo-white.jpg"
+        src={logoUrl || "/pictures/logo-white.jpg"}
         alt=""
         width={880}
         height={1202}

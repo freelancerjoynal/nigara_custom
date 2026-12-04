@@ -29,9 +29,9 @@ export default function HomePage() {
       <HomeHero />
       <BrandMarquee />
       <IntroStory />
-      <ClientsSection />
+      <ClientsSection limit={8} showAllLink />
       <SourceStory />
-      <ColorfulServices />
+      <ColorfulServices limit={8} />
       <ProductRange />
       <ProcessBand />
       <QualityBand />
