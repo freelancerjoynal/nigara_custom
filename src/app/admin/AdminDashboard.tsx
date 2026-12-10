@@ -61,13 +61,21 @@ export default function AdminDashboard() {
     setLoading(true); setErr(null);
     try {
       if (t === "dashboard") {
-        const [s, c, sv, p, b, g, ct] = await Promise.all([
+        const results = await Promise.allSettled([
           api("/api/admin/settings"), api("/api/admin/clients"), api("/api/admin/services"),
           api("/api/admin/products"), api("/api/admin/posts"), api("/api/admin/gallery"), api("/api/admin/contacts"),
         ]);
-        if (s.settings) setSettings(s.settings);
-        setClients(c.items || []); setServices(sv.items || []); setProducts(p.items || []);
-        setPosts(b.items || []); setGallery(g.items || []); setContacts(ct.items || []);
+        const val = (i: number) => results[i].status === "fulfilled" ? (results[i] as PromiseFulfilledResult<any>).value : null;
+        const s = val(0), c = val(1), sv = val(2), p = val(3), b = val(4), g = val(5), ct = val(6);
+        if (s?.settings) setSettings(s.settings);
+        if (c) setClients(c.items || []);
+        if (sv) setServices(sv.items || []);
+        if (p) setProducts(p.items || []);
+        if (b) setPosts(b.items || []);
+        if (g) setGallery(g.items || []);
+        if (ct) setContacts(ct.items || []);
+        const failed = results.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
+        if (failed) setErr(failed.reason?.message || "Some data could not be loaded.");
       }
       if (t === "settings") { const d = await api("/api/admin/settings"); if (d.settings) setSettings(d.settings); }
       if (t === "clients") { const d = await api("/api/admin/clients"); setClients(d.items || []); }
