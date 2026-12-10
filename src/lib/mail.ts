@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import { Resend } from "resend";
 
 type ContactMail = {
   name: string;
@@ -8,28 +8,22 @@ type ContactMail = {
   message: string;
 };
 
-function getTransport() {
-  const host = process.env.MAIL_HOST;
-  const port = Number(process.env.MAIL_PORT || 2525);
-  const user = process.env.MAIL_USER;
-  const pass = process.env.MAIL_PASS;
+function getResend() {
+  const apiKey = process.env.MAIL_API_KEY || process.env.RESEND_API_KEY;
+  if (!apiKey) return null;
+  return new Resend(apiKey);
+}
 
-  if (!host || !user || !pass) return null;
-
-  return nodemailer.createTransport({
-    host,
-    port,
-    auth: { user, pass },
-  });
+function getFrom() {
+  return process.env.MAIL_FROM || "Niagara Custom <onboarding@resend.dev>";
 }
 
 export async function sendContactNotification(data: ContactMail) {
-  const transport = getTransport();
+  const resend = getResend();
   const to = process.env.CONTACT_TO_EMAIL || "contact@niagaracustombd.com";
-  const from = process.env.MAIL_FROM || "Niagara Custom <no-reply@niagaracustombd.com>";
 
-  if (!transport) {
-    console.warn("Mail transport is not configured; skipping contact email.");
+  if (!resend) {
+    console.warn("MAIL_API_KEY is not configured; skipping contact email.");
     return { skipped: true as const };
   }
 
@@ -45,30 +39,37 @@ export async function sendContactNotification(data: ContactMail) {
     data.message || "(none)",
   ].join("\n");
 
-  await transport.sendMail({
-    from,
+  const result = await resend.emails.send({
+    from: getFrom(),
     to,
     replyTo: data.email,
     subject: `New inquiry from ${data.name} - ${data.business}`,
     text,
   });
 
+  if (result.error) {
+    throw new Error(result.error.message || "Failed to send email");
+  }
+
   return { skipped: false as const };
 }
 
 export async function sendAdminOtpEmail(email: string, code: string) {
-  const transport = getTransport();
-  const from = process.env.MAIL_FROM || "Niagara Custom <no-reply@niagaracustombd.com>";
-  if (!transport) {
-    console.warn("Mail transport is not configured; cannot send OTP.");
-    throw new Error("Mail transport is not configured");
+  const resend = getResend();
+  if (!resend) {
+    console.warn("MAIL_API_KEY is not configured; cannot send OTP.");
+    throw new Error("MAIL_API_KEY is not configured");
   }
 
-  await transport.sendMail({
-    from,
+  const result = await resend.emails.send({
+    from: getFrom(),
     to: email,
     subject: "Your Niagara Custom admin login code",
     text: `Your admin login verification code is: ${code}\n\nThis code will expire in 10 minutes.`,
     html: `<p>Your admin login verification code is:</p><p style="font-size:28px;font-weight:700;letter-spacing:4px">${code}</p><p>This code will expire in 10 minutes.</p>`,
   });
+
+  if (result.error) {
+    throw new Error(result.error.message || "Failed to send OTP email");
+  }
 }
