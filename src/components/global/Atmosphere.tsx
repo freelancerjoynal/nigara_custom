@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useEffect, useState } from "react";
 import { useAppSelector } from "@/store/hooks";
 
 const SnowGlobeScene = dynamic(() => import("./SnowGlobeScene"), { ssr: false });
@@ -17,6 +18,19 @@ const flakes = Array.from({ length: 34 }, (_, index) => ({
 
 export default function Atmosphere() {
   const snowEnabled = useAppSelector((state) => state.ui.snowEnabled);
+  const [enable3DSnow, setEnable3DSnow] = useState(false);
+
+  // The WebGL snow globe is heavy on small/low-power devices. Keep the CSS
+  // snowfall but skip loading Three.js where it would hurt scrolling.
+  useEffect(() => {
+    const coarsePointer = window.matchMedia("(hover: none) and (pointer: coarse)");
+    const smallScreen = window.matchMedia("(max-width: 700px)");
+    const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
+      .connection;
+    setEnable3DSnow(
+      !coarsePointer.matches && !smallScreen.matches && !connection?.saveData,
+    );
+  }, []);
 
   return (
     <div
@@ -25,7 +39,7 @@ export default function Atmosphere() {
     >
       <div className="atmosphere__sky" />
       <div className="atmosphere__vessel">
-        {snowEnabled ? <SnowGlobeScene /> : null}
+        {snowEnabled && enable3DSnow ? <SnowGlobeScene /> : null}
         <div className="atmosphere__vessel-glass" />
       </div>
       <div className="atmosphere__ridge atmosphere__ridge--far" />

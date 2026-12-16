@@ -26,9 +26,15 @@ export default function MotionVideo({
     if (!video) return;
 
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const coarsePointer = window.matchMedia("(hover: none) and (pointer: coarse)");
+    const smallScreen = window.matchMedia("(max-width: 700px)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
       .connection;
-    const shouldPlay = !reducedMotion.matches && !connection?.saveData;
+    const shouldPlay =
+      !reducedMotion.matches &&
+      !connection?.saveData &&
+      !coarsePointer.matches &&
+      !smallScreen.matches;
 
     video.muted = true;
 
@@ -67,11 +73,10 @@ export default function MotionVideo({
     <video
       ref={videoRef}
       className={className}
-      autoPlay={!lazy}
       muted
       loop
       playsInline
-      preload={lazy ? "none" : "metadata"}
+      preload="none"
       poster={poster}
       role={label ? "img" : undefined}
       aria-label={label}
