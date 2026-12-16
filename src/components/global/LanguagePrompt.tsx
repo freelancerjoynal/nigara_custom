@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import {
   DEFAULT_LOCALE,
   LOCALE_PROMPT_KEY,
@@ -12,10 +13,12 @@ import { useContent, useLanguage } from "./LanguageProvider";
 const PROMPT_DELAY = 3000;
 
 export default function LanguagePrompt() {
+  const pathname = usePathname();
   const { locale, setLocale } = useLanguage();
   const c = useContent();
   const [open, setOpen] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
+  const isAdmin = pathname?.startsWith("/admin");
 
   const dismiss = useCallback(() => {
     setOpen(false);
@@ -27,6 +30,7 @@ export default function LanguagePrompt() {
   }, []);
 
   useEffect(() => {
+    if (isAdmin) return;
     try {
       if (
         locale !== DEFAULT_LOCALE ||
@@ -41,10 +45,10 @@ export default function LanguagePrompt() {
 
     const timer = window.setTimeout(() => setOpen(true), PROMPT_DELAY);
     return () => window.clearTimeout(timer);
-  }, [locale]);
+  }, [locale, isAdmin]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || isAdmin) return;
 
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -61,14 +65,21 @@ export default function LanguagePrompt() {
       window.dispatchEvent(new Event("app:unlock-scroll"));
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [open, dismiss]);
+  }, [open, isAdmin, dismiss]);
+
+  // Safety: never leave the page scroll-locked on admin routes.
+  useEffect(() => {
+    if (!isAdmin) return;
+    document.body.style.overflow = "";
+    window.dispatchEvent(new Event("app:unlock-scroll"));
+  }, [isAdmin]);
 
   const choose = (next: Locale) => {
     setLocale(next);
     dismiss();
   };
 
-  if (!open) return null;
+  if (isAdmin || !open) return null;
 
   return (
     <div
