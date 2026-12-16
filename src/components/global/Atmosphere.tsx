@@ -57,6 +57,7 @@ export default function Atmosphere() {
   }, [ready]);
 
   if (isAdmin) return null;
+  if (!snowEnabled) return null;
 
   return (
     <div

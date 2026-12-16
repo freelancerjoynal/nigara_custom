@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useContent } from "./LanguageProvider";
 
 type MotionVideoProps = {
@@ -20,11 +20,9 @@ export default function MotionVideo({
 }: MotionVideoProps) {
   const c = useContent();
   const videoRef = useRef<HTMLVideoElement>(null);
+  const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
-    const video = videoRef.current;
-    if (!video) return;
-
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const coarsePointer = window.matchMedia("(hover: none) and (pointer: coarse)");
     const smallScreen = window.matchMedia("(max-width: 700px)");
@@ -35,13 +33,13 @@ export default function MotionVideo({
       !connection?.saveData &&
       !coarsePointer.matches &&
       !smallScreen.matches;
+    setEnabled(shouldPlay);
+  }, []);
 
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !enabled) return;
     video.muted = true;
-
-    if (!shouldPlay) {
-      video.pause();
-      return;
-    }
 
     const play = () => {
       void video.play().catch(() => {
@@ -67,7 +65,9 @@ export default function MotionVideo({
 
     observer.observe(video);
     return () => observer.disconnect();
-  }, [lazy]);
+  }, [lazy, enabled]);
+
+  if (!enabled) return null;
 
   return (
     <video

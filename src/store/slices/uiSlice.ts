@@ -7,7 +7,7 @@ type UiState = {
 
 const initialState: UiState = {
   menuOpen: false,
-  snowEnabled: true,
+  snowEnabled: false,
 };
 
 const uiSlice = createSlice({
