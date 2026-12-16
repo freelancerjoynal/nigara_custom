@@ -74,18 +74,17 @@ export default function ClientShowcase() {
           <span className="client-showcase__shade" />
         </span>
         <span className="client-showcase__media">
-          {stories.map((item, itemIndex) => (
-            <Image
-              key={item.id}
-              src={item.image}
-              alt={itemIndex === index ? `${c.home.clientShowcase.bottleAlt} ${item.client}` : ""}
-              aria-hidden={itemIndex !== index}
-              fill
-              sizes="(max-width: 700px) 34vw, 16rem"
-              priority={itemIndex === 0}
-              className={`client-showcase__image${itemIndex === index ? " is-active" : ""}`}
-            />
-          ))}
+          <Image
+            key={story.id}
+            src={story.image}
+            alt={`${c.home.clientShowcase.bottleAlt} ${story.client}`}
+            fill
+            sizes="(max-width: 700px) 34vw, 16rem"
+            priority={index === 0}
+            fetchPriority={index === 0 ? "high" : "auto"}
+            quality={72}
+            className="client-showcase__image is-active"
+          />
         </span>
         <span className="client-showcase__lip" aria-hidden="true" />
         <span

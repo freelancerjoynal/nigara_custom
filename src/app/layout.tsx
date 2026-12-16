@@ -2,8 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Hind_Siliguri } from "next/font/google";
 import "./globals.css";
 import "lenis/dist/lenis.css";
-import Atmosphere from "@/components/global/Atmosphere";
-import LanguagePrompt from "@/components/global/LanguagePrompt";
+import DeferredGlobalEffects from "@/components/global/DeferredGlobalEffects";
 import { LanguageProvider } from "@/components/global/LanguageProvider";
 import SmoothScroll from "@/components/global/SmoothScroll";
 import StoreProvider from "@/components/global/StoreProvider";
@@ -82,11 +81,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <LanguageProvider dynamicData={dynamicData}>
           <SmoothScroll>
             <StoreProvider>
-              <Atmosphere />
+              <DeferredGlobalEffects />
               <div className="site-shell">{children}</div>
             </StoreProvider>
           </SmoothScroll>
-          <LanguagePrompt />
         </LanguageProvider>
         <script
           type="application/ld+json"

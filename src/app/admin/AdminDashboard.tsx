@@ -41,6 +41,7 @@ export default function AdminDashboard() {
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
   const [modal, setModal] = useState<null | "clients" | "services" | "products" | "posts" | "gallery">(null);
+  const [menuOpen, setMenuOpen] = useState(false);
 
   const [settings, setSettings] = useState<AnyItem>({ logoUrl:"", logoPublicId:"", whatsappNumber:"", whatsappNumberIntl:"", phone:"", phoneIntl:"", addressEn:"", addressBn:"", contactEmail:"" });
   const [clients, setClients] = useState<AnyItem[]>([]);
@@ -90,6 +91,16 @@ export default function AdminDashboard() {
 
   useEffect(() => { load(tab); }, [tab]);
   useEffect(() => { if (!msg) return; const t = setTimeout(() => setMsg(null), 3000); return () => clearTimeout(t); }, [msg]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    document.body.classList.add("ad-menu-open");
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = prev; document.body.classList.remove("ad-menu-open"); window.removeEventListener("keydown", onKey); };
+  }, [menuOpen]);
+  useEffect(() => { setMenuOpen(false); }, [tab]);
 
   const stats = useMemo(() => ([
     { label: "Clients", value: clients.length, tone: "blue", tab: "clients" as Tab },
@@ -169,6 +180,59 @@ export default function AdminDashboard() {
 
   return (
     <div className="ad-shell">
+      <div className="ad-mobilebar">
+        <div className="ad-brand ad-brand--mobile">
+          <div className="ad-brand__mark">N</div>
+          <div>
+            <div className="ad-brand__name">Niagara</div>
+            <div className="ad-brand__sub">Admin Panel</div>
+          </div>
+        </div>
+        <button
+          type="button"
+          className="ad-menu-btn"
+          onClick={() => setMenuOpen((v) => !v)}
+          aria-expanded={menuOpen}
+          aria-controls="ad-mobile-nav"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+        >
+          <span className={menuOpen ? "ad-menu-btn__bar is-open" : "ad-menu-btn__bar"} />
+          <span className={menuOpen ? "ad-menu-btn__bar is-open" : "ad-menu-btn__bar"} />
+        </button>
+      </div>
+
+      <div
+        id="ad-mobile-nav"
+        className={menuOpen ? "ad-mobile-nav ad-mobile-nav--open" : "ad-mobile-nav"}
+        aria-hidden={!menuOpen}
+      >
+        <div className="ad-mobile-nav__top">
+          <div className="ad-brand">
+            <div className="ad-brand__mark">N</div>
+            <div>
+              <div className="ad-brand__name">Niagara</div>
+              <div className="ad-brand__sub">Admin Panel</div>
+            </div>
+          </div>
+          <button type="button" className="ad-mobile-nav__close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+          </button>
+        </div>
+        <nav className="ad-nav ad-nav--mobile">
+          {nav.map((n) => (
+            <button key={n.id} className={`ad-nav__item ${tab === n.id ? "is-active" : ""}`} onClick={() => { setTab(n.id); setErr(null); setMsg(null); setMenuOpen(false); }}>
+              <span className="ad-nav__icon">{n.icon}</span>
+              <span>{n.label}</span>
+              {n.id === "contacts" && contacts.length > 0 ? <span className="ad-nav__badge">{contacts.length}</span> : null}
+            </button>
+          ))}
+        </nav>
+        <div className="ad-sidebar__foot ad-sidebar__foot--mobile">
+          <a className="ad-nav__item" href="/" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}><span className="ad-nav__icon">↗</span><span>View Website</span></a>
+          <button className="ad-nav__item" onClick={logout}><span className="ad-nav__icon">↪</span><span>Logout</span></button>
+        </div>
+      </div>
+
       <aside className="ad-sidebar">
         <div className="ad-brand">
           <div className="ad-brand__mark">N</div>

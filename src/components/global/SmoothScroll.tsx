@@ -1,10 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { ReactLenis, useLenis } from "lenis/react";
+import type { PropsWithChildren } from "react";
 
-function ScrollController() {
+type LenisModule = typeof import("lenis/react");
+
+function ScrollController({ useLenis }: { useLenis: LenisModule["useLenis"] }) {
   const pathname = usePathname();
   const lenis = useLenis();
 
@@ -27,15 +29,54 @@ function ScrollController() {
   return null;
 }
 
-export default function SmoothScroll({ children }: { children: React.ReactNode }) {
+export default function SmoothScroll({ children }: PropsWithChildren) {
   const pathname = usePathname();
+  const [mod, setMod] = useState<LenisModule | null>(null);
 
-  // The admin dashboard uses its own native scrolling so it stays snappy and
-  // never fights the site-wide smooth-scroll layer.
-  if (pathname?.startsWith("/admin")) {
+  const isAdmin = pathname?.startsWith("/admin");
+
+  useEffect(() => {
+    if (isAdmin) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const coarsePointer = window.matchMedia("(hover: none) and (pointer: coarse)");
+    const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (reducedMotion.matches || coarsePointer.matches || saveData) return;
+
+    let cancelled = false;
+    const load = () => {
+      void import("lenis/react").then((m) => {
+        if (!cancelled) setMod(m);
+      });
+    };
+
+    // Defer smooth-scroll JS so it doesn't compete with initial page load.
+    const w = window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (id: number) => void;
+    };
+    if (w.requestIdleCallback) {
+      const id = w.requestIdleCallback(load, { timeout: 2000 });
+      return () => {
+        cancelled = true;
+        w.cancelIdleCallback?.(id);
+      };
+    }
+
+    const timer = window.setTimeout(load, 600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [isAdmin]);
+
+  // The admin dashboard uses native scrolling, and public mobile/touch users
+  // get native scrolling for better speed and responsiveness.
+  if (isAdmin || !mod) {
     return <>{children}</>;
   }
 
+  const { ReactLenis, useLenis } = mod;
   return (
     <ReactLenis
       root
@@ -51,7 +92,7 @@ export default function SmoothScroll({ children }: { children: React.ReactNode }
       }}
     >
       {children}
-      <ScrollController />
+      <ScrollController useLenis={useLenis} />
     </ReactLenis>
   );
 }
