@@ -3435,7 +3435,7 @@ ol {
 body:has(.ad-shell) .atmosphere,
 body:has(.ad-shell) .snow-canvas,
 body:has(.ad-shell) .scroll-progress { display: none !important; }
-body:has(.ad-shell) { background: #f4f7fb !important; overflow-x: hidden !important; }
+body:has(.ad-shell) { background: #f4f7fb !important; overflow-x: hidden !important; overflow-y: auto !important; }
 html:has(.ad-shell) { scroll-behavior: auto !important; }
 .ad-sidebar { position: sticky; top: 0; align-self: start; height: 100vh; overflow-y: auto; background: #ffffff; border-right: 1px solid #e6ebf2; padding: 1.25rem 1rem; display: flex; flex-direction: column; gap: 1.25rem; }
 .ad-brand { display: flex; align-items: center; gap: 0.85rem; padding: 0.5rem 0.5rem 1rem; border-bottom: 1px solid #edf1f6; }
