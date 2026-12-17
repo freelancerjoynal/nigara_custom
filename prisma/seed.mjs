@@ -1,6 +1,11 @@
 import { PrismaClient } from '@prisma/client';
+import { PrismaLibSQL } from '@prisma/adapter-libsql';
 
-const prisma = new PrismaClient();
+const adapter = new PrismaLibSQL({
+  url: process.env.TURSO_DATABASE_URL || process.env.DATABASE_URL,
+  authToken: process.env.TURSO_AUTH_TOKEN,
+});
+const prisma = new PrismaClient({ adapter });
 
 const clients = [
   { slug:'ncw-001', imageUrl:'/client/1.png', sortOrder:1, nameEn:'Dining Partner', nameBn:'ডাইনিং পার্টনার', sectorEn:'Restaurant', sectorBn:'রেস্তোরাঁ', projectEn:'Table-ready branded water', projectBn:'টেবিলের জন্য ব্র্যান্ডেড পানি', labelEn:'Logo with warm accent', labelBn:'উষ্ণ অ্যাকসেন্টসহ লোগো', feedbackEn:'The bottles made our table setup feel instantly more premium.', feedbackBn:'বোতলগুলো আমাদের টেবিল সেটআপকে সঙ্গে সঙ্গে আরও প্রিমিয়াম দেখিয়েছে।', detailEn:'A clean restaurant label that keeps the brand visible from the first welcome to the last course.', detailBn:'একটি পরিচ্ছন্ন রেস্তোরাঁ লেবেল, যা প্রথম স্বাগত থেকে শেষ কোর্স পর্যন্ত ব্র্যান্ডকে দৃশ্যমান রাখে।' },

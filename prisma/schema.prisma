@@ -3,8 +3,8 @@ generator client {
 }
 
 datasource db {
-  provider = "postgresql"
-  url      = env("DATABASE_URL")
+  provider = "sqlite"
+  url      = "file:./dev.db"
 }
 
 model SiteSettings {
@@ -39,8 +39,8 @@ model ClientStory {
   labelBn    String
   feedbackEn String
   feedbackBn String
-  detailEn   String   @db.Text
-  detailBn   String   @db.Text
+  detailEn   String  
+  detailBn   String  
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
 }
@@ -52,8 +52,8 @@ model Service {
   active        Boolean  @default(true)
   titleEn       String
   titleBn       String
-  descriptionEn String   @db.Text
-  descriptionBn String   @db.Text
+  descriptionEn String  
+  descriptionBn String  
   imageUrl      String?
   publicId      String?
   createdAt     DateTime @default(now())
@@ -66,8 +66,8 @@ model Product {
   active    Boolean  @default(true)
   titleEn   String
   titleBn   String
-  noteEn    String   @db.Text
-  noteBn    String   @db.Text
+  noteEn    String  
+  noteBn    String  
   imageUrl  String
   publicId  String?
   accent    String   @default("blue")
@@ -84,10 +84,10 @@ model BlogPost {
   publicId  String?
   titleEn   String
   titleBn   String
-  excerptEn String   @db.Text
-  excerptBn String   @db.Text
-  bodyEn    String   @db.Text
-  bodyBn    String   @db.Text
+  excerptEn String  
+  excerptBn String  
+  bodyEn    String  
+  bodyBn    String  
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -102,8 +102,8 @@ model GalleryImage {
   altBn     String
   titleEn   String
   titleBn   String
-  captionEn String   @db.Text
-  captionBn String   @db.Text
+  captionEn String  
+  captionBn String  
   width     Int      @default(1200)
   height    Int      @default(1600)
   createdAt DateTime @default(now())
@@ -116,7 +116,7 @@ model ContactSubmission {
   business  String
   email     String
   phone     String?
-  message   String   @db.Text
+  message   String  
   locale    String?
   createdAt DateTime @default(now())
 }

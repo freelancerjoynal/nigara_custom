@@ -12,6 +12,8 @@
     "db:seed": "node prisma/seed.mjs"
   },
   "dependencies": {
+    "@libsql/client": "^0.18.0",
+    "@prisma/adapter-libsql": "^6.16.2",
     "@prisma/client": "^6.16.2",
     "@reduxjs/toolkit": "^2.15.0",
     "cloudinary": "^2.7.0",
