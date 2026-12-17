@@ -1518,8 +1518,10 @@ ol {
 }
 
 .intro-grid__media {
-  position: relative;
-  min-height: 36rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr);
+  gap: 1rem;
+  align-items: stretch;
 }
 
 .intro-card,
@@ -1550,15 +1552,18 @@ ol {
   object-fit: cover;
 }
 
+.intro-card {
+  background: #f3f7fb;
+  min-height: 16rem;
+}
+
 .intro-card--main {
-  position: absolute;
-  inset: 0 4rem 5rem 0;
+  grid-row: span 2;
+  min-height: 28rem;
 }
 
 .intro-card--mini {
-  position: absolute;
-  width: min(14rem, 44vw);
-  aspect-ratio: 1;
+  min-height: 13rem;
   background: #fff;
   box-shadow: var(--shadow-soft);
   padding: 1rem;
@@ -1568,14 +1573,9 @@ ol {
   object-fit: contain;
 }
 
-.intro-card--mini-a {
-  right: 0;
-  bottom: 8rem;
-}
-
+.intro-card--mini-a,
 .intro-card--mini-b {
-  right: 2rem;
-  bottom: 0;
+  position: relative;
 }
 
 /* Services showcase */
@@ -2731,10 +2731,9 @@ ol {
   .hero__float--label { right: 0; top: 0; }
   .hero__float--cold { left: 0; bottom: 2%; }
   .hero__price-tag { right: 0; bottom: 14%; }
-  .intro-card--main { position: relative; inset: auto; min-height: 22rem; }
-  .intro-card--mini-a { right: 0; bottom: -2rem; }
-  .intro-card--mini-b { right: 2rem; bottom: -5.5rem; }
-  .intro-grid__media { min-height: 30rem; }
+  .intro-grid__media { grid-template-columns: 1fr; min-height: auto; }
+  .intro-card--main { grid-row: auto; min-height: 20rem; }
+  .intro-card--mini { min-height: 12rem; }
   .cta-photo--one { right: 4%; top: auto; bottom: 30%; }
   .cta-photo--two { right: 1%; bottom: 8%; }
 }
