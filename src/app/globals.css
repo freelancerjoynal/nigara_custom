@@ -2763,10 +2763,10 @@ ol {
 /* Gallery */
 .gallery-section { padding-top: 2rem; }
 .gallery-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.gallery-tile { position: relative; min-height: 18rem; border: none; padding: 0; border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; text-align: left; }
+.gallery-tile { position: relative; min-height: 18rem; border: none; padding: 0; border-radius: var(--radius-lg); overflow: hidden; cursor: pointer; text-align: left; background: #eef4fb; }
 .gallery-tile--featured { grid-column: span 2; grid-row: span 2; min-height: 38rem; }
-.gallery-tile img { object-fit: cover; transition: transform 400ms ease; }
-.gallery-tile:hover img { transform: scale(1.05); }
+.gallery-tile img { object-fit: contain; transition: transform 300ms ease; background: #eef4fb; }
+.gallery-tile:hover img { transform: scale(1.02); }
 .gallery-tile__overlay { position: absolute; inset: auto 0 0 0; padding: 1rem 1.1rem; background: linear-gradient(180deg, transparent, rgba(6,21,38,0.8)); color: #fff; display: flex; flex-direction: column; gap: 0.25rem; }
 .gallery-tile__index { font-family: var(--font-display), sans-serif; font-size: 0.75rem; letter-spacing: 0.12em; color: var(--gold-400); }
 .gallery-tile__title { font-family: var(--font-display), sans-serif; font-size: 1.1rem; letter-spacing: -0.02em; text-transform: uppercase; }
