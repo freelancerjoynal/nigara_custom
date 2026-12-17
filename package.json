@@ -19,6 +19,7 @@
     "cloudinary": "^2.7.0",
     "lenis": "^1.3.28",
     "next": "16.4.6",
+    "nextjs-toploader": "^3.9.17",
     "nodemailer": "^6.10.1",
     "react": "19.3.0",
     "react-dom": "19.3.0",

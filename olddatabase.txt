@@ -1,0 +1,10 @@
+OLD DATABASE (Neon / PostgreSQL) - saved before migration to Turso
+Date saved: 2026-12-17
+
+Provider: Neon PostgreSQL
+DATABASE_URL="postgresql://neondb_owner:npg_WXDwCF62lBuA@ep-frosty-shadow-bijavnoe.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+DATABASE_URL_POOLED="postgresql://neondb_owner:npg_WXDwCF62lBuA@ep-frosty-shadow-bijavnoe-pooler.c-5.ap-southeast-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
+
+Prisma datasource (previous):
+  provider = "postgresql"
+  url      = env("DATABASE_URL")

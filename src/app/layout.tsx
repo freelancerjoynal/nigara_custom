@@ -8,6 +8,8 @@ import SmoothScroll from "@/components/global/SmoothScroll";
 import StoreProvider from "@/components/global/StoreProvider";
 import { en } from "@/content";
 import { getPublicSiteData } from "@/lib/site-data";
+import NextTopLoader from 'nextjs-toploader';
+
 
 const hind = Hind_Siliguri({
   subsets: ["bengali", "latin", "latin-ext"],
@@ -113,6 +115,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${hind.variable} lang-en`}>
       <body>
+              <NextTopLoader />
+
         <LanguageProvider dynamicData={dynamicData}>
           <SmoothScroll>
             <StoreProvider>
