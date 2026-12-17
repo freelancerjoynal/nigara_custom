@@ -57,6 +57,7 @@ export default function GalleryShowcase() {
                 alt={image.alt}
                 fill
                 sizes="(max-width: 700px) 46vw, (max-width: 1100px) 31vw, 280px"
+                unoptimized
               />
               <span className="gallery-tile__overlay">
                 <span className="gallery-tile__index">{String(index + 1).padStart(2, "0")}</span>
@@ -98,6 +99,7 @@ export default function GalleryShowcase() {
               height={active.height}
               sizes="(max-width: 800px) 90vw, 60vw"
               className="lightbox__image"
+              unoptimized
             />
             <div className="lightbox__caption">
               <h2>{active.title}</h2>
