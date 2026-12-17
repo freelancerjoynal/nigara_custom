@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
+import { prisma } from "@/lib/prisma";
+import { sendAdminOtpEmail } from "@/lib/mail";
 import {
-  setAdminSession,
+  createOtpCode,
+  createOtpToken,
+  getAdminEmail,
+  hashOtp,
+  setOtpPendingCookie,
   verifyAdminEmail,
   verifyPassword,
 } from "@/lib/auth";
@@ -14,6 +20,25 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid email or password" }, { status: 401 });
   }
 
-  await setAdminSession();
-  return NextResponse.json({ ok: true });
+  const code = createOtpCode();
+  const codeHash = hashOtp(email, code);
+  const expiresAt = new Date(Date.now() + 1000 * 60 * 10);
+
+  const otp = await prisma.adminOtp.create({
+    data: {
+      email: getAdminEmail() || email,
+      codeHash,
+      expiresAt,
+    },
+  });
+
+  try {
+    await sendAdminOtpEmail(email, code);
+  } catch (error: any) {
+    await prisma.adminOtp.delete({ where: { id: otp.id } }).catch(() => {});
+    return NextResponse.json({ error: error?.message || "Failed to send OTP email" }, { status: 500 });
+  }
+
+  await setOtpPendingCookie(createOtpToken(otp.id));
+  return NextResponse.json({ ok: true, otp: true });
 }
