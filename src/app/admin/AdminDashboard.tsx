@@ -180,69 +180,79 @@ export default function AdminDashboard() {
 
   return (
     <div className="ad-shell">
-      <div className="ad-mobilebar">
-        <div className="ad-brand ad-brand--mobile">
-          <div className="ad-brand__mark">N</div>
-          <div>
-            <div className="ad-brand__name">Niagara</div>
-            <div className="ad-brand__sub">Admin Panel</div>
-          </div>
-        </div>
-        <button
-          type="button"
-          className="ad-menu-btn"
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-expanded={menuOpen}
-          aria-controls="ad-sidebar"
-          aria-label={menuOpen ? "Close menu" : "Open menu"}
-        >
-          <span className={menuOpen ? "ad-menu-btn__bar is-open" : "ad-menu-btn__bar"} />
-          <span className={menuOpen ? "ad-menu-btn__bar is-open" : "ad-menu-btn__bar"} />
-        </button>
-      </div>
-
-      <div
-        className={menuOpen ? "ad-sidebar-overlay ad-sidebar-overlay--open" : "ad-sidebar-overlay"}
-        onClick={() => setMenuOpen(false)}
-        aria-hidden="true"
-      />
-
-      <aside id="ad-sidebar" className={`ad-sidebar${menuOpen ? " ad-sidebar--open" : ""}`}>
-        <div className="ad-brand">
-          <div className="ad-brand__mark">N</div>
-          <div>
-            <div className="ad-brand__name">Niagara</div>
-            <div className="ad-brand__sub">Admin Panel</div>
+      <aside id="ad-sidebar" className={`ad-sidebar${menuOpen ? " is-open" : ""}`}>
+        <div className="ad-sidebar__head">
+          <div className="ad-brand">
+            <div className="ad-brand__mark">N</div>
+            <div className="ad-brand__text">
+              <div className="ad-brand__name">Niagara</div>
+              <div className="ad-brand__sub">Admin Panel</div>
+            </div>
           </div>
           <button type="button" className="ad-sidebar__close" onClick={() => setMenuOpen(false)} aria-label="Close menu">
-            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></svg>
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></svg>
           </button>
         </div>
-        <nav className="ad-nav">
+
+        <div className="ad-sidebar__section">Menu</div>
+        <nav className="ad-nav" aria-label="Admin menu">
           {nav.map((n) => (
-            <button key={n.id} className={`ad-nav__item ${tab === n.id ? "is-active" : ""}`} onClick={() => { setTab(n.id); setErr(null); setMsg(null); setMenuOpen(false); }}>
+            <button
+              key={n.id}
+              className={`ad-nav__item ${tab === n.id ? "is-active" : ""}`}
+              onClick={() => { setTab(n.id); setErr(null); setMsg(null); setMenuOpen(false); }}
+            >
               <span className="ad-nav__icon">{n.icon}</span>
-              <span>{n.label}</span>
+              <span className="ad-nav__label">{n.label}</span>
               {n.id === "contacts" && contacts.length > 0 ? <span className="ad-nav__badge">{contacts.length}</span> : null}
             </button>
           ))}
         </nav>
+
         <div className="ad-sidebar__foot">
-          <a className="ad-nav__item" href="/" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}><span className="ad-nav__icon">↗</span><span>View Website</span></a>
-          <button className="ad-nav__item" onClick={logout}><span className="ad-nav__icon">↪</span><span>Logout</span></button>
+          <a className="ad-nav__item ad-nav__item--link" href="/" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>
+            <span className="ad-nav__icon">↗</span><span className="ad-nav__label">View Website</span>
+          </a>
+          <button className="ad-nav__item ad-nav__item--logout" onClick={logout}>
+            <span className="ad-nav__icon">↪</span><span className="ad-nav__label">Logout</span>
+          </button>
         </div>
       </aside>
 
-      <main className="ad-main">
+      <button
+        type="button"
+        className={`ad-overlay${menuOpen ? " is-open" : ""}`}
+        onClick={() => setMenuOpen(false)}
+        aria-label="Close menu"
+        tabIndex={menuOpen ? 0 : -1}
+      />
+
+      <div className="ad-body">
         <header className="ad-topbar">
-          <div>
-            <p className="ad-topbar__eyebrow">Niagara Custom Water</p>
-            <h1 className="ad-topbar__title">{titleMap[tab]}</h1>
+          <div className="ad-topbar__left">
+            <button
+              type="button"
+              className="ad-menu-btn"
+              onClick={() => setMenuOpen((v) => !v)}
+              aria-expanded={menuOpen}
+              aria-controls="ad-sidebar"
+              aria-label={menuOpen ? "Close menu" : "Open menu"}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+            <div>
+              <p className="ad-topbar__eyebrow">Niagara Custom Water</p>
+              <h1 className="ad-topbar__title">{titleMap[tab]}</h1>
+            </div>
           </div>
           <div className="ad-topbar__right">
             {loading ? <span className="ad-status ad-status--loading">Loading...</span> : <span className="ad-status ad-status--ok">Ready</span>}
           </div>
         </header>
+
+        <main className="ad-main">
 
         {msg ? <div className="ad-alert ad-alert--ok">{msg}</div> : null}
         {err ? <div className="ad-alert ad-alert--err">{err}</div> : null}
@@ -561,6 +571,7 @@ export default function AdminDashboard() {
           </div>
         </div>
       )}
+      </div>
     </div>
   );
 }
