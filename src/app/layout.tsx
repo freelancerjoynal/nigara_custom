@@ -18,6 +18,8 @@ const hind = Hind_Siliguri({
 
 const site = en.site;
 
+const googleVerification = process.env.GOOGLE_SITE_VERIFICATION;
+
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
@@ -43,6 +45,7 @@ export const metadata: Metadata = {
     description: en.meta.twitterDescription,
   },
   robots: { index: true, follow: true },
+  ...(googleVerification ? { verification: { google: googleVerification } } : {}),
 };
 
 export const viewport: Viewport = {
@@ -73,6 +76,38 @@ const structuredData = {
   },
 };
 
+const localBusinessData = {
+  "@context": "https://schema.org",
+  "@type": "LocalBusiness",
+  name: site.name,
+  image: `${site.url}/pictures/logo-transparent.png`,
+  url: site.url,
+  telephone: site.phoneInternational,
+  email: "contact@niagaracustombd.com",
+  description: en.meta.description,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: en.meta.streetAddress,
+    addressLocality: en.meta.addressLocality,
+    addressRegion: "Dhaka",
+    addressCountry: "BD",
+  },
+  areaServed: {
+    "@type": "Country",
+    name: "Bangladesh",
+  },
+  openingHoursSpecification: [
+    {
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday"],
+      opens: "09:00",
+      closes: "20:00",
+    },
+  ],
+  sameAs: [site.url],
+  priceRange: "$$",
+};
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const dynamicData = await getPublicSiteData();
   return (
@@ -89,6 +124,10 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessData) }}
         />
       </body>
     </html>
