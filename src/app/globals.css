@@ -2662,6 +2662,26 @@ ol {
   100% { transform: translate3d(var(--drift, 0px), 112vh, 0); opacity: 0; }
 }
 
+/* About page */
+.about-lead{padding:clamp(3rem,6vw,5rem) 0;background:#fff}
+.about-lead__image{position:relative;min-height:30rem;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-soft)}
+.about-lead__image img{object-fit:cover}
+.about-lead__copy{max-width:42rem}
+.about-lead__copy p{margin:0 0 1rem;color:var(--text-soft);line-height:1.85;font-size:1rem}
+.about-lead__copy .section-title{margin-bottom:1.25rem}
+.philosophy{background:var(--bg-soft)}
+.philosophy__image{position:relative;min-height:28rem;border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-soft)}
+.philosophy__image img{object-fit:cover}
+.philosophy__image span{position:absolute;left:1rem;bottom:1rem;z-index:2;padding:.55rem .9rem;border-radius:999px;background:rgba(10,24,44,.62);color:#fff;font-size:.76rem;font-weight:700;letter-spacing:.04em;backdrop-filter:blur(6px)}
+.philosophy__panel{background:#fff;border:1px solid var(--line-soft);border-radius:var(--radius-xl);padding:clamp(1.5rem,3vw,2.5rem);box-shadow:var(--shadow-soft)}
+.philosophy__panel blockquote{margin:1.25rem 0 0;padding:0}
+.philosophy__panel blockquote p{font-size:clamp(1.8rem,3.5vw,3.2rem);line-height:1.05;color:#142033;max-width:14ch}
+.philosophy__panel blockquote footer{margin-top:1.25rem;color:var(--text-soft);font-size:.95rem;line-height:1.7;max-width:34rem}
+.mission-card__label{display:inline-flex;margin-bottom:1rem;padding:.4rem .75rem;border-radius:999px;background:rgba(64,160,255,.1);color:var(--blue-700);font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.mission-card h3{margin:0 0 .85rem;font-family:var(--font-display),sans-serif;font-size:2rem;line-height:1;letter-spacing:-.03em;color:#142033;text-transform:uppercase}
+.mission-card p{color:var(--text-soft);line-height:1.8}
+.about-why__cta{margin-top:2rem}
+
 /* Responsive */
 @media (min-width: 900px) {
   .site-nav { display: flex; }
@@ -3265,6 +3285,8 @@ ol {
   .page-hero__lead { font-size: 0.95rem; line-height: 1.7; }
   .about-lead { padding: 3rem 0; }
   .about-lead__image { min-height: 16rem; }
+  .philosophy__image { min-height: 16rem; }
+  .philosophy__panel blockquote p { max-width: none; font-size: 2rem; }
   .field input, .field textarea, .field select { font-size: 16px; }
   .form-grid { gap: 0.9rem; }
 
