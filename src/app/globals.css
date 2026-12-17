@@ -3468,6 +3468,8 @@ body:has(.admin-login){background:#071a31!important}
 .ad-sidebar{width:272px;flex:0 0 272px;background:linear-gradient(180deg,#0f2742 0%,#163a63 100%);color:#eaf2ff;padding:1.1rem 1rem 1rem;display:flex;flex-direction:column;height:100vh;overflow-y:auto;overflow-x:hidden;border-right:1px solid rgba(255,255,255,.06);box-shadow:4px 0 24px rgba(10,24,44,.06);z-index:40}
 .ad-sidebar__head{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem;padding:.2rem .15rem 1rem;margin-bottom:.25rem;border-bottom:1px solid rgba(255,255,255,.1)}
 .ad-brand{display:flex;align-items:center;gap:.85rem;min-width:0}
+.ad-brand__logo{width:44px;height:44px;border-radius:12px;background:#ffffff;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden;box-shadow:0 6px 16px rgba(0,0,0,.12);padding:4px}
+.ad-brand__logo-img{width:100%;height:100%;object-fit:contain;display:block}
 .ad-brand__mark{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,#57b2ff,#8ad9ff);color:#082038;display:grid;place-items:center;font-weight:800;font-size:1.1rem;flex:none;box-shadow:0 8px 18px rgba(87,178,255,.25)}
 .ad-brand__name{font-weight:800;font-size:1.05rem;color:#f7fbff;line-height:1.1}
 .ad-brand__sub{font-size:.73rem;color:rgba(231,241,255,.62);margin-top:.22rem;letter-spacing:.01em}

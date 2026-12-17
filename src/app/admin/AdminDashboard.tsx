@@ -183,7 +183,9 @@ export default function AdminDashboard() {
       <aside id="ad-sidebar" className={`ad-sidebar${menuOpen ? " is-open" : ""}`}>
         <div className="ad-sidebar__head">
           <div className="ad-brand">
-            <div className="ad-brand__mark">N</div>
+            <div className="ad-brand__logo">
+              <img src="/pictures/logo-transparent.png" alt="Niagara Custom Water" className="ad-brand__logo-img" />
+            </div>
             <div className="ad-brand__text">
               <div className="ad-brand__name">Niagara</div>
               <div className="ad-brand__sub">Admin Panel</div>

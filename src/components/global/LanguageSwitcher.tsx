@@ -24,7 +24,7 @@ export default function LanguageSwitcher() {
           strokeLinecap="round"
         />
       </svg>
-      <span lang={locale === "en" ? "en" : "bn"}>{locale === "en" ? "EN" : "বাং"}</span>
+      <span lang={locale === "en" ? "bn" : "en"}>{locale === "en" ? "বাং" : "EN"}</span>
     </button>
   );
 }
