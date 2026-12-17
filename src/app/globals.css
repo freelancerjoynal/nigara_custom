@@ -251,11 +251,16 @@ ol {
   left: 0;
   right: 0;
   z-index: 40;
-  transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease;
+  transition: background 240ms ease, border-color 240ms ease, box-shadow 240ms ease, transform 260ms ease;
   border-bottom: 1px solid transparent;
+  will-change: transform;
 }
 
-.site-header--menu-open { z-index: 70; }
+.site-header--hidden {
+  transform: translateY(-110%);
+}
+
+.site-header--menu-open { z-index: 70; transform: translateY(0); }
 
 .site-header__inner {
   display: flex;

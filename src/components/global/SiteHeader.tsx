@@ -19,17 +19,33 @@ export default function SiteHeader() {
   const menuOpen = useAppSelector((state) => state.ui.menuOpen);
   const snowEnabled = useAppSelector((state) => state.ui.snowEnabled);
   const [scrolled, setScrolled] = useState(false);
+  const [hidden, setHidden] = useState(false);
 
   useEffect(() => {
     dispatch(closeMenu());
   }, [pathname, dispatch]);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 24);
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      setScrolled(y > 24);
+      const delta = y - lastY;
+      const scrollingDown = delta > 6;
+      const scrollingUp = delta < -6;
+      if (y <= 24 || menuOpen) {
+        setHidden(false);
+      } else if (scrollingDown) {
+        setHidden(true);
+      } else if (scrollingUp) {
+        setHidden(false);
+      }
+      lastY = y;
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [menuOpen]);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -49,7 +65,7 @@ export default function SiteHeader() {
 
   return (
     <header
-      className={`site-header${scrolled ? " site-header--scrolled" : ""}${menuOpen ? " site-header--menu-open" : ""}`}
+      className={`site-header${scrolled ? " site-header--scrolled" : ""}${menuOpen ? " site-header--menu-open" : ""}${hidden ? " site-header--hidden" : ""}`}
     >
       <div className="shell site-header__inner">
         <BrandMark />
