@@ -855,6 +855,7 @@ ol {
   display: flex;
   align-items: center;
   gap: 0.8rem;
+  color: rgba(244, 248, 252, 0.9);
 }
 
 .hero__kicker span,
