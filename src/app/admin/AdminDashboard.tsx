@@ -42,6 +42,9 @@ export default function AdminDashboard() {
   const [err, setErr] = useState<string | null>(null);
   const [modal, setModal] = useState<null | "clients" | "services" | "products" | "posts" | "gallery">(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [contactDetail, setContactDetail] = useState<AnyItem | null>(null);
+  const [replySubject, setReplySubject] = useState("");
+  const [replyMessage, setReplyMessage] = useState("");
 
   const [settings, setSettings] = useState<AnyItem>({ logoUrl:"", logoPublicId:"", whatsappNumber:"", whatsappNumberIntl:"", phone:"", phoneIntl:"", addressEn:"", addressBn:"", contactEmail:"" });
   const [clients, setClients] = useState<AnyItem[]>([]);
@@ -163,6 +166,25 @@ export default function AdminDashboard() {
     setLoading(true); setErr(null);
     try { const data = await uploadFile(file, folder); cb(data); setMsg("Image uploaded."); }
     catch (e: any) { setErr(e.message); } finally { setLoading(false); }
+  };
+
+  const openContact = (item: AnyItem) => {
+    setContactDetail(item);
+    setReplySubject(`Re: Your inquiry - ${item.business || item.name || "Niagara Custom"}`);
+    setReplyMessage("");
+    setErr(null);
+    setMsg(null);
+  };
+
+  const sendReply = async () => {
+    if (!contactDetail) return;
+    setLoading(true); setErr(null); setMsg(null);
+    try {
+      await api(`/api/admin/contacts/${contactDetail.id}/reply`, { method: "POST", body: JSON.stringify({ subject: replySubject, message: replyMessage }) });
+      setMsg("Reply sent with Resend.");
+      setContactDetail(null);
+      setReplyMessage("");
+    } catch (e: any) { setErr(e.message); } finally { setLoading(false); }
   };
 
   const nav = [
@@ -442,18 +464,18 @@ export default function AdminDashboard() {
 
         {tab === "contacts" && (
           <div className="ad-panel">
-            <div className="ad-panel__head"><div><h3>Contact submissions</h3><p className="ad-muted">Messages sent from the website contact form.</p></div></div>
+            <div className="ad-panel__head"><div><h3>Contact submissions</h3><p className="ad-muted">Click a message to view details and reply by email.</p></div></div>
             <div className="ad-table-wrap">
               <table className="ad-table">
                 <thead><tr><th>Date</th><th>Name</th><th>Business</th><th>Contact</th><th>Message</th></tr></thead>
                 <tbody>
                   {contacts.map((item) => (
-                    <tr key={item.id}>
+                    <tr key={item.id} className="ad-row-click" onClick={() => openContact(item)} tabIndex={0} onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") openContact(item); }}>
                       <td className="ad-muted">{item.createdAt ? new Date(item.createdAt).toLocaleString() : "-"}</td>
                       <td><div className="ad-person__name">{item.name}</div></td>
                       <td>{item.business}</td>
                       <td><div>{item.email}</div><div className="ad-muted">{item.phone || "-"}</div></td>
-                      <td style={{ minWidth: 260, whiteSpace: "pre-wrap" }}>{item.message || "-"}</td>
+                      <td><div className="ad-clip" style={{ whiteSpace: "pre-wrap" }}>{item.message || "-"}</div></td>
                     </tr>
                   ))}
                   {contacts.length === 0 ? <tr><td colSpan={5} className="ad-empty">No submissions yet.</td></tr> : null}
@@ -463,6 +485,44 @@ export default function AdminDashboard() {
           </div>
         )}
       </main>
+
+      {contactDetail && (
+        <div className="ad-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) setContactDetail(null); }}>
+          <div className="ad-modal__panel" role="dialog" aria-modal="true">
+            <div className="ad-modal__head">
+              <div>
+                <p className="ad-topbar__eyebrow">Contact message</p>
+                <h2>{contactDetail.name}</h2>
+              </div>
+              <button className="ad-modal__close" onClick={() => setContactDetail(null)} aria-label="Close">×</button>
+            </div>
+            <div className="ad-modal__body">
+              <div className="ad-contact-detail">
+                <div><strong>Business</strong><span>{contactDetail.business || "-"}</span></div>
+                <div><strong>Email</strong><a href={`mailto:${contactDetail.email}`}>{contactDetail.email || "-"}</a></div>
+                <div><strong>Phone</strong><span>{contactDetail.phone || "-"}</span></div>
+                <div><strong>Received</strong><span>{contactDetail.createdAt ? new Date(contactDetail.createdAt).toLocaleString() : "-"}</span></div>
+              </div>
+              <div className="ad-contact-message">
+                <strong>Message</strong>
+                <p>{contactDetail.message || "-"}</p>
+              </div>
+              <div className="ad-form-grid" style={{ marginTop: "1rem" }}>
+                <Field label="Reply subject"><Input value={replySubject} onChange={(e) => setReplySubject(e.target.value)} /></Field>
+                <div />
+              </div>
+              <label className="ad-field" style={{ marginTop: "1rem" }}>
+                <span>Reply message</span>
+                <TextArea value={replyMessage} onChange={(e) => setReplyMessage(e.target.value)} placeholder="Type your reply to this customer..." />
+              </label>
+            </div>
+            <div className="ad-modal__foot">
+              <button className="ad-btn" onClick={() => setContactDetail(null)}>Close</button>
+              <button className="ad-btn ad-btn--primary" disabled={loading || !replySubject.trim() || !replyMessage.trim() || !contactDetail.email} onClick={sendReply}>{loading ? "Sending..." : "Send reply via Resend"}</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {modal && (
         <div className="ad-modal" onMouseDown={(e) => { if (e.target === e.currentTarget) closeModal(); }}>

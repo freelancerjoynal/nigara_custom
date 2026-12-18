@@ -54,6 +54,29 @@ export async function sendContactNotification(data: ContactMail) {
   return { skipped: false as const };
 }
 
+export async function sendContactReplyEmail(to: string, subject: string, body: string) {
+  const resend = getResend();
+  if (!resend) {
+    throw new Error("MAIL_API_KEY is not configured");
+  }
+
+  const result = await resend.emails.send({
+    from: getFrom(),
+    to,
+    replyTo: getContactReplyTo(),
+    subject,
+    text: body,
+  });
+
+  if (result.error) {
+    throw new Error(result.error.message || "Failed to send reply");
+  }
+}
+
+function getContactReplyTo() {
+  return process.env.MAIL_REPLY_TO || process.env.CONTACT_TO_EMAIL || "contact@niagaracustombd.com";
+}
+
 export async function sendAdminOtpEmail(email: string, code: string) {
   const resend = getResend();
   if (!resend) {

@@ -3556,6 +3556,16 @@ body:has(.admin-login){background:#071a31!important}
 .ad-btn--danger{color:#c83d3d;border-color:#f0d4d4;background:#fff8f8}
 .ad-btn--danger:hover{background:#fff1f1}
 .ad-actions{display:flex;gap:.5rem;flex-wrap:wrap}
+.ad-row-click{cursor:pointer}
+.ad-row-click:hover{background:#f7faff}
+.ad-row-click:focus-visible{outline:2px solid #7db3e8;outline-offset:-2px}
+.ad-contact-detail{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem 1.25rem;padding:1rem;border-radius:12px;background:#f8fafc;border:1px solid #e8eef5}
+.ad-contact-detail>div{display:grid;gap:.2rem;min-width:0}
+.ad-contact-detail strong{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:#6f8096}
+.ad-contact-detail span,.ad-contact-detail a{font-size:.9rem;color:#1a2a40;word-break:break-word}
+.ad-contact-message{margin-top:1rem}
+.ad-contact-message strong{display:block;margin-bottom:.4rem;font-size:.8rem;color:#334a64}
+.ad-contact-message p{margin:0;padding:1rem;border-radius:12px;background:#fbfcfe;border:1px solid #edf1f6;white-space:pre-wrap;line-height:1.7;color:#33465f}
 .ad-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .ad-table{width:100%;border-collapse:collapse;min-width:640px}
 .ad-table th,.ad-table td{padding:.9rem .75rem;border-bottom:1px solid #edf1f6;text-align:left;vertical-align:middle;font-size:.86rem}
