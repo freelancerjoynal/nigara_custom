@@ -37,7 +37,7 @@ export const bn: Content = {
   navigation: [
     { href: "/", label: "হোম" },
     { href: "/about", label: "আমাদের সম্পর্কে" },
-    { href: "/#clients", label: "আমাদের ক্লায়েন্ট" },
+    { href: "/clients", label: "আমাদের ক্লায়েন্ট" },
     { href: "/gallery", label: "গ্যালারি" },
     { href: "/contact", label: "যোগাযোগ করুন" },
   ],

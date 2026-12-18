@@ -37,7 +37,7 @@ export const en: Content = {
   navigation: [
     { href: "/", label: "Home" },
     { href: "/about", label: "About Us" },
-    { href: "/#clients", label: "Our Clients" },
+    { href: "/clients", label: "Our Clients" },
     { href: "/gallery", label: "Gallery" },
     { href: "/contact", label: "Contact Us" },
   ],
