@@ -38,6 +38,9 @@ export default function SiteFooter() {
                 <a href={`tel:${c.site.phoneInternational}`}>{c.site.phone}</a>
               </li>
               <li>
+                <a href="mailto:contact@niagaracustombd.com">contact@niagaracustombd.com</a>
+              </li>
+              <li>
                 <a href={c.site.whatsapp} target="_blank" rel="noopener noreferrer">
                   {c.footer.whatsappDirectOrders}
                 </a>

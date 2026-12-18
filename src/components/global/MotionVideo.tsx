@@ -24,15 +24,9 @@ export default function MotionVideo({
 
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const coarsePointer = window.matchMedia("(hover: none) and (pointer: coarse)");
-    const smallScreen = window.matchMedia("(max-width: 700px)");
     const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
       .connection;
-    const shouldPlay =
-      !reducedMotion.matches &&
-      !connection?.saveData &&
-      !coarsePointer.matches &&
-      !smallScreen.matches;
+    const shouldPlay = !reducedMotion.matches && !connection?.saveData;
     setEnabled(shouldPlay);
   }, []);
 
@@ -67,7 +61,17 @@ export default function MotionVideo({
     return () => observer.disconnect();
   }, [lazy, enabled]);
 
-  if (!enabled) return null;
+  if (!enabled) {
+    return (
+      <img
+        src={poster}
+        alt={label || ""}
+        className={className}
+        loading="lazy"
+        aria-hidden={label ? undefined : true}
+      />
+    );
+  }
 
   return (
     <video
@@ -76,7 +80,8 @@ export default function MotionVideo({
       muted
       loop
       playsInline
-      preload="none"
+      autoPlay
+      preload="metadata"
       poster={poster}
       role={label ? "img" : undefined}
       aria-label={label}
