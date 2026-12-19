@@ -81,8 +81,8 @@ export default function AdminLoginForm() {
         {error ? <p className="admin-login-form__msg admin-login-form__msg--error">{error}</p> : null}
 
         <button className="btn btn--primary admin-login-form__submit" type="submit" disabled={loading || code.trim().length !== 6}>
-          {loading ? "Verifying..." : "Verify & sign in"}
-        </button>
+        {loading ? <><span className="admin-login-form__spinner" aria-hidden="true" />Verifying...</> : "Verify & sign in"}
+      </button>
         <button
           type="button"
           className="admin-login-form__toggle"
@@ -137,7 +137,7 @@ export default function AdminLoginForm() {
       {error ? <p className="admin-login-form__msg admin-login-form__msg--error">{error}</p> : null}
 
       <button className="btn btn--primary admin-login-form__submit" type="submit" disabled={loading}>
-        {loading ? "Sending code..." : "Continue"}
+        {loading ? <><span className="admin-login-form__spinner" aria-hidden="true" />Sending code...</> : "Continue"}
       </button>
     </form>
   );

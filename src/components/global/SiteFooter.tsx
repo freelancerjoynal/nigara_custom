@@ -15,6 +15,9 @@ export default function SiteFooter() {
             <BrandMark variant="footer" />
             <p>{c.footer.description}</p>
             <p className="footer__tagline">{c.site.tagline}</p>
+            <p className="footer__email-mobile">
+              <a href="mailto:contact@niagaracustombd.com">contact@niagaracustombd.com</a>
+            </p>
           </div>
 
           <div className="footer__column">
@@ -52,12 +55,6 @@ export default function SiteFooter() {
 
         <div className="footer__bottom">
           <p>{c.footer.copyright}</p>
-          <p>
-            {c.footer.madeBy}{" "}
-            <a href="https://uddoktafly.com" target="_blank" rel="noopener noreferrer">
-              uddoktafly.com
-            </a>
-          </p>
         </div>
       </div>
     </footer>

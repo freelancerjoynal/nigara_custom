@@ -15,6 +15,7 @@ export default function BrandMark({ variant = "header" }: BrandMarkProps) {
   const homeAria = `${c.site.name} — ${c.common.home}`;
 
   if (variant === "footer") {
+    const footerDefault = !logoUrl;
     return (
       <Link href="/" className="brand-mark brand-mark--footer" aria-label={homeAria}>
         <Image
@@ -22,7 +23,7 @@ export default function BrandMark({ variant = "header" }: BrandMarkProps) {
           alt={c.site.name}
           width={880}
           height={1202}
-          className="brand-mark__logo brand-mark__logo--footer"
+          className={`brand-mark__logo brand-mark__logo--footer${footerDefault ? "" : " brand-mark__logo--custom"}`}
           sizes="80px"
         />
       </Link>

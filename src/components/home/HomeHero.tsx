@@ -1,18 +1,39 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import Image from "next/image";
 import CTALink from "@/components/global/CTALink";
 import MotionVideo from "@/components/global/MotionVideo";
-import { useContent } from "@/components/global/LanguageProvider";
+import { useContent, useDynamicData } from "@/components/global/LanguageProvider";
 import ClientShowcase from "./ClientShowcase";
 
 export default function HomeHero() {
   const c = useContent();
+  const dynamic = useDynamicData();
   const { hero } = c.home;
+  const slides = dynamic?.heroSlides?.filter((s) => s.imageUrl) || [];
+  const [index, setIndex] = useState(0);
+
+  useEffect(() => {
+    if (slides.length <= 1) return;
+    const t = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), 4500);
+    return () => window.clearInterval(t);
+  }, [slides.length]);
 
   return (
     <section className="hero">
       <div className="hero__backdrop" aria-hidden="true">
-        <MotionVideo className="hero__video" />
+        {slides.length > 0 ? (
+          <div className="hero__slider">
+            {slides.map((slide, i) => (
+              <div key={slide.id} className={`hero__slide${i === index ? " is-active" : ""}`}>
+                <Image src={slide.imageUrl} alt={slide.altEn || ""} fill priority={i === 0} sizes="100vw" className="hero__slide-image" unoptimized />
+              </div>
+            ))}
+          </div>
+        ) : (
+          <MotionVideo className="hero__video" />
+        )}
       </div>
       <div className="hero__aura hero__aura--gold" aria-hidden="true" />
       <div className="hero__aura hero__aura--cyan" aria-hidden="true" />

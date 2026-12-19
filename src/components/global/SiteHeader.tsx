@@ -20,6 +20,7 @@ export default function SiteHeader() {
   const snowEnabled = useAppSelector((state) => state.ui.snowEnabled);
   const [scrolled, setScrolled] = useState(false);
   const [hidden, setHidden] = useState(false);
+  const isHome = pathname === "/";
 
   useEffect(() => {
     dispatch(closeMenu());
@@ -63,9 +64,11 @@ export default function SiteHeader() {
     };
   }, [menuOpen, dispatch]);
 
+  const solid = scrolled || menuOpen || !isHome;
+
   return (
     <header
-      className={`site-header${scrolled ? " site-header--scrolled" : ""}${menuOpen ? " site-header--menu-open" : ""}${hidden ? " site-header--hidden" : ""}`}
+      className={`site-header${solid ? " site-header--scrolled" : ""}${menuOpen ? " site-header--menu-open" : ""}${hidden ? " site-header--hidden" : ""}`}
     >
       <div className="shell site-header__inner">
         <BrandMark />

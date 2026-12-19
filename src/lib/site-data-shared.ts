@@ -33,6 +33,13 @@ export type BlogPostData = {
   bodyBn: string;
 };
 
+export type HeroSlideData = {
+  id: string;
+  imageUrl: string;
+  altEn: string;
+  altBn: string;
+};
+
 export type PublicSiteData = {
   settings: SiteSettingsData;
   clientStories: Array<ClientStoryItem & { nameEn: string; nameBn: string; sectorEn: string; sectorBn: string; projectEn: string; projectBn: string; labelEn: string; labelBn: string; feedbackEn: string; feedbackBn: string; detailEn: string; detailBn: string }>;
@@ -40,6 +47,7 @@ export type PublicSiteData = {
   products: ProductData[];
   blogPosts: BlogPostData[];
   galleryImages: Array<ImageTextItem & { titleEn: string; titleBn: string; captionEn: string; captionBn: string; altEn: string; altBn: string }>;
+  heroSlides: HeroSlideData[];
 };
 
 function normalizePhone(value: string) {
@@ -97,6 +105,11 @@ export function localizePublicData(data: PublicSiteData, locale: "en" | "bn") {
       caption: isBn ? item.captionBn : item.captionEn,
       width: item.width,
       height: item.height,
+    })),
+    heroSlides: (data.heroSlides || []).map((item) => ({
+      id: item.id,
+      imageUrl: item.imageUrl,
+      alt: isBn ? item.altBn : item.altEn,
     })),
   };
 }

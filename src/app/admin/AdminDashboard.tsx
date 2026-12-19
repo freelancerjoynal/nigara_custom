@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Tab = "dashboard" | "settings" | "clients" | "services" | "products" | "posts" | "gallery" | "contacts";
+type Tab = "dashboard" | "settings" | "clients" | "services" | "products" | "posts" | "gallery" | "heroSlides" | "contacts";
 type AnyItem = Record<string, any>;
 
 async function api(path: string, options?: RequestInit) {
@@ -27,6 +27,7 @@ const emptyService = { number:"", sortOrder:0, active:true, titleEn:"", titleBn:
 const emptyProduct = { sortOrder:0, active:true, titleEn:"", titleBn:"", noteEn:"", noteBn:"", imageUrl:"", publicId:"", accent:"blue" };
 const emptyPost = { slug:"", sortOrder:0, active:true, imageUrl:"", publicId:"", titleEn:"", titleBn:"", excerptEn:"", excerptBn:"", bodyEn:"", bodyBn:"" };
 const emptyGallery = { sortOrder:0, active:true, src:"", publicId:"", altEn:"", altBn:"", titleEn:"", titleBn:"", captionEn:"", captionBn:"", width:1200, height:1600 };
+const emptyHeroSlide = { sortOrder:0, active:true, imageUrl:"", publicId:"", altEn:"", altBn:"" };
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return <label className="ad-field"><span>{label}</span>{children}</label>;
@@ -40,7 +41,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [modal, setModal] = useState<null | "clients" | "services" | "products" | "posts" | "gallery">(null);
+  const [modal, setModal] = useState<null | "clients" | "services" | "products" | "posts" | "gallery" | "heroSlides">(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactDetail, setContactDetail] = useState<AnyItem | null>(null);
   const [replySubject, setReplySubject] = useState("");
@@ -52,6 +53,7 @@ export default function AdminDashboard() {
   const [products, setProducts] = useState<AnyItem[]>([]);
   const [posts, setPosts] = useState<AnyItem[]>([]);
   const [gallery, setGallery] = useState<AnyItem[]>([]);
+  const [heroSlides, setHeroSlides] = useState<AnyItem[]>([]);
   const [contacts, setContacts] = useState<AnyItem[]>([]);
 
   const [clientForm, setClientForm] = useState<AnyItem>(emptyClient);
@@ -59,6 +61,7 @@ export default function AdminDashboard() {
   const [productForm, setProductForm] = useState<AnyItem>(emptyProduct);
   const [postForm, setPostForm] = useState<AnyItem>(emptyPost);
   const [galleryForm, setGalleryForm] = useState<AnyItem>(emptyGallery);
+  const [heroSlideForm, setHeroSlideForm] = useState<AnyItem>(emptyHeroSlide);
   const [editingId, setEditingId] = useState<string | null>(null);
 
   const load = async (t: Tab = tab) => {
@@ -67,16 +70,17 @@ export default function AdminDashboard() {
       if (t === "dashboard") {
         const results = await Promise.allSettled([
           api("/api/admin/settings"), api("/api/admin/clients"), api("/api/admin/services"),
-          api("/api/admin/products"), api("/api/admin/posts"), api("/api/admin/gallery"), api("/api/admin/contacts"),
+          api("/api/admin/products"), api("/api/admin/posts"), api("/api/admin/gallery"), api("/api/admin/hero-slides"), api("/api/admin/contacts"),
         ]);
         const val = (i: number) => results[i].status === "fulfilled" ? (results[i] as PromiseFulfilledResult<any>).value : null;
-        const s = val(0), c = val(1), sv = val(2), p = val(3), b = val(4), g = val(5), ct = val(6);
+        const s = val(0), c = val(1), sv = val(2), p = val(3), b = val(4), g = val(5), hs = val(6), ct = val(7);
         if (s?.settings) setSettings(s.settings);
         if (c) setClients(c.items || []);
         if (sv) setServices(sv.items || []);
         if (p) setProducts(p.items || []);
         if (b) setPosts(b.items || []);
         if (g) setGallery(g.items || []);
+        if (hs) setHeroSlides(hs.items || []);
         if (ct) setContacts(ct.items || []);
         const failed = results.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
         if (failed) setErr(failed.reason?.message || "Some data could not be loaded.");
@@ -87,6 +91,7 @@ export default function AdminDashboard() {
       if (t === "products") { const d = await api("/api/admin/products"); setProducts(d.items || []); }
       if (t === "posts") { const d = await api("/api/admin/posts"); setPosts(d.items || []); }
       if (t === "gallery") { const d = await api("/api/admin/gallery"); setGallery(d.items || []); }
+      if (t === "heroSlides") { const d = await api("/api/admin/hero-slides"); setHeroSlides(d.items || []); }
       if (t === "contacts") { const d = await api("/api/admin/contacts"); setContacts(d.items || []); }
     } catch (e: any) { setErr(e.message || "Failed to load data"); }
     finally { setLoading(false); }
@@ -111,8 +116,9 @@ export default function AdminDashboard() {
     { label: "Products", value: products.length, tone: "gold", tab: "products" as Tab },
     { label: "Blog Posts", value: posts.length, tone: "purple", tab: "posts" as Tab },
     { label: "Gallery Images", value: gallery.length, tone: "pink", tab: "gallery" as Tab },
+    { label: "Hero Slides", value: heroSlides.length, tone: "blue", tab: "heroSlides" as Tab },
     { label: "Contact Messages", value: contacts.length, tone: "teal", tab: "contacts" as Tab },
-  ]), [clients, services, products, posts, gallery, contacts]);
+  ]), [clients, services, products, posts, gallery, heroSlides, contacts]);
 
   const saveSettings = async () => {
     setLoading(true); setErr(null); setMsg(null);
@@ -122,30 +128,33 @@ export default function AdminDashboard() {
 
   const logout = async () => { await fetch("/api/admin/logout", { method: "POST" }); window.location.href = "/admin/login"; };
 
-  const openCreate = (kind: "clients"|"services"|"products"|"posts"|"gallery") => {
+  const openCreate = (kind: "clients"|"services"|"products"|"posts"|"gallery"|"heroSlides") => {
     setEditingId(null); setErr(null); setMsg(null);
     if (kind === "clients") setClientForm(emptyClient);
     if (kind === "services") setServiceForm(emptyService);
     if (kind === "products") setProductForm(emptyProduct);
     if (kind === "posts") setPostForm(emptyPost);
     if (kind === "gallery") setGalleryForm(emptyGallery);
+    if (kind === "heroSlides") setHeroSlideForm(emptyHeroSlide);
     setModal(kind);
   };
-  const openEdit = (kind: "clients"|"services"|"products"|"posts"|"gallery", item: AnyItem) => {
+  const openEdit = (kind: "clients"|"services"|"products"|"posts"|"gallery"|"heroSlides", item: AnyItem) => {
     setEditingId(item.id); setErr(null); setMsg(null);
     if (kind === "clients") setClientForm({ ...emptyClient, ...item });
     if (kind === "services") setServiceForm({ ...emptyService, ...item });
     if (kind === "products") setProductForm({ ...emptyProduct, ...item });
     if (kind === "posts") setPostForm({ ...emptyPost, ...item });
     if (kind === "gallery") setGalleryForm({ ...emptyGallery, ...item });
+    if (kind === "heroSlides") setHeroSlideForm({ ...emptyHeroSlide, ...item });
     setModal(kind);
   };
   const closeModal = () => { setModal(null); setEditingId(null); };
 
-  const saveItem = async (kind: "clients"|"services"|"products"|"posts"|"gallery", form: AnyItem) => {
+  const saveItem = async (kind: "clients"|"services"|"products"|"posts"|"gallery"|"heroSlides", form: AnyItem) => {
     setLoading(true); setErr(null); setMsg(null);
     try {
-      const path = editingId ? `/api/admin/${kind}/${editingId}` : `/api/admin/${kind}`;
+      const apiKind = kind === "heroSlides" ? "hero-slides" : kind;
+      const path = editingId ? `/api/admin/${apiKind}/${editingId}` : `/api/admin/${apiKind}`;
       const method = editingId ? "PUT" : "POST";
       await api(path, { method, body: JSON.stringify(form) });
       setMsg(editingId ? "Updated successfully." : "Created successfully.");
@@ -158,7 +167,12 @@ export default function AdminDashboard() {
   const deleteItem = async (kind: string, id: string) => {
     if (!confirm("Delete this item?")) return;
     setLoading(true); setErr(null); setMsg(null);
-    try { await api(`/api/admin/${kind}/${id}`, { method: "DELETE" }); await load(tab); setMsg("Deleted."); }
+    try {
+      const apiKind = kind === "heroSlides" ? "hero-slides" : kind;
+      await api(`/api/admin/${apiKind}/${id}`, { method: "DELETE" });
+      await load(tab);
+      setMsg("Deleted.");
+    }
     catch (e: any) { setErr(e.message); } finally { setLoading(false); }
   };
 
@@ -195,10 +209,11 @@ export default function AdminDashboard() {
     { id: "products" as Tab, label: "Products", icon: "◍" },
     { id: "posts" as Tab, label: "Blog Posts", icon: "✎" },
     { id: "gallery" as Tab, label: "Gallery", icon: "▦" },
+    { id: "heroSlides" as Tab, label: "Hero Slider", icon: "▭" },
     { id: "contacts" as Tab, label: "Contacts", icon: "✉" },
   ];
 
-  const titleMap: Record<Tab,string> = { dashboard:"Dashboard", settings:"Site Settings", clients:"Clients", services:"Services", products:"Products", posts:"Blog Posts", gallery:"Gallery", contacts:"Contact Messages" };
+  const titleMap: Record<Tab,string> = { dashboard:"Dashboard", settings:"Site Settings", clients:"Clients", services:"Services", products:"Products", posts:"Blog Posts", gallery:"Gallery", heroSlides:"Hero Slider", contacts:"Contact Messages" };
 
   return (
     <div className="ad-shell">
@@ -462,6 +477,28 @@ export default function AdminDashboard() {
           </div>
         )}
 
+        {tab === "heroSlides" && (
+          <div className="ad-panel">
+            <div className="ad-panel__head">
+              <div><h3>Header / Hero Slider</h3><p className="ad-muted">Manage the homepage hero slider images. If no slides are added, the default hero video/background is used.</p></div>
+              <button className="ad-btn ad-btn--primary" onClick={() => openCreate("heroSlides")}>+ Add slide</button>
+            </div>
+            <div className="ad-cards ad-cards--gallery">
+              {heroSlides.map((item) => (
+                <div className="ad-card" key={item.id}>
+                  <div className="ad-card__img">{item.imageUrl ? <img src={item.imageUrl} alt="" /> : <div className="ad-empty">No image</div>}</div>
+                  <div className="ad-card__body">
+                    <div className="ad-card__top"><h4>{item.altEn || "Hero slide"}</h4><span className={`ad-pill ${item.active ? "ad-pill--green" : "ad-pill--gray"}`}>{item.active ? "Active" : "Hidden"}</span></div>
+                    <p className="ad-muted">Sort: {item.sortOrder ?? 0}</p>
+                    <div className="ad-actions"><button className="ad-btn ad-btn--sm" onClick={() => openEdit("heroSlides", item)}>Edit</button><button className="ad-btn ad-btn--sm ad-btn--danger" onClick={() => deleteItem("heroSlides", item.id)}>Delete</button></div>
+                  </div>
+                </div>
+              ))}
+              {heroSlides.length === 0 ? <p className="ad-empty">No hero slides yet. The default hero video will be shown.</p> : null}
+            </div>
+          </div>
+        )}
+
         {tab === "contacts" && (
           <div className="ad-panel">
             <div className="ad-panel__head"><div><h3>Contact submissions</h3><p className="ad-muted">Click a message to view details and reply by email.</p></div></div>
@@ -530,7 +567,7 @@ export default function AdminDashboard() {
             <div className="ad-modal__head">
               <div>
                 <p className="ad-topbar__eyebrow">{editingId ? "Edit" : "Create new"}</p>
-                <h2>{editingId ? "Edit" : "Add"} {modal === "posts" ? "blog post" : modal === "gallery" ? "gallery image" : modal.slice(0,-1)}</h2>
+                <h2>{editingId ? "Edit" : "Add"} {modal === "posts" ? "blog post" : modal === "gallery" ? "gallery image" : modal === "heroSlides" ? "hero slide" : modal.slice(0,-1)}</h2>
               </div>
               <button className="ad-modal__close" onClick={closeModal} aria-label="Close">×</button>
             </div>
@@ -618,6 +655,18 @@ export default function AdminDashboard() {
                   <div className="ad-field"><span>Preview</span><div className="ad-logo-preview">{galleryForm.src ? <img src={galleryForm.src} alt="" /> : <span className="ad-muted">No image</span>}</div></div>
                 </div>
               )}
+
+              {modal === "heroSlides" && (
+                <div className="ad-form-grid">
+                  <Field label="Sort order"><Input type="number" value={heroSlideForm.sortOrder} onChange={e => setHeroSlideForm({ ...heroSlideForm, sortOrder: Number(e.target.value) })} /></Field>
+                  <Field label="Active"><Select value={heroSlideForm.active ? "1" : "0"} onChange={e => setHeroSlideForm({ ...heroSlideForm, active: e.target.value === "1" })}><option value="1">Yes</option><option value="0">No</option></Select></Field>
+                  <Field label="Alt text (English)"><Input value={heroSlideForm.altEn} onChange={e => setHeroSlideForm({ ...heroSlideForm, altEn: e.target.value })} /></Field>
+                  <Field label="Alt text (Bangla)"><Input value={heroSlideForm.altBn} onChange={e => setHeroSlideForm({ ...heroSlideForm, altBn: e.target.value })} /></Field>
+                  <Field label="Image URL"><Input value={heroSlideForm.imageUrl} onChange={e => setHeroSlideForm({ ...heroSlideForm, imageUrl: e.target.value })} /></Field>
+                  <Field label="Upload image"><input className="ad-input" type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) onUpload(f, "niagara-custom/hero", (d) => setHeroSlideForm({ ...heroSlideForm, imageUrl: d.url, publicId: d.publicId })); }} /></Field>
+                  <div className="ad-field ad-field--full"><span>Preview</span><div className="ad-logo-preview">{heroSlideForm.imageUrl ? <img src={heroSlideForm.imageUrl} alt="" /> : <span className="ad-muted">No image</span>}</div></div>
+                </div>
+              )}
             </div>
 
             <div className="ad-modal__foot">
@@ -628,6 +677,7 @@ export default function AdminDashboard() {
                 if (modal === "products") saveItem("products", productForm);
                 if (modal === "posts") saveItem("posts", postForm);
                 if (modal === "gallery") saveItem("gallery", galleryForm);
+                if (modal === "heroSlides") saveItem("heroSlides", heroSlideForm);
               }}>{loading ? "Saving..." : (editingId ? "Save changes" : "Create")}</button>
             </div>
           </div>
