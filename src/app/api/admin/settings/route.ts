@@ -25,6 +25,9 @@ export async function PUT(request: Request) {
     addressEn: String(body.addressEn || "").trim(),
     addressBn: String(body.addressBn || "").trim(),
     contactEmail: String(body.contactEmail || "").trim(),
+    heroMode: body.heroMode === "images" ? "images" : "video",
+    heroVideoUrl: body.heroVideoUrl ? String(body.heroVideoUrl).trim() : null,
+    heroVideoPublicId: body.heroVideoPublicId ? String(body.heroVideoPublicId).trim() : null,
   };
   const settings = await prisma.siteSettings.upsert({ where: { id: 1 }, update: data, create: { id: 1, ...data } });
   revalidateSiteData();

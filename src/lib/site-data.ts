@@ -15,6 +15,8 @@ const defaultSettings: SiteSettingsData = {
   addressEn: en.site.address,
   addressBn: "বাংলা মোটর, কাজী নজরুল ইসলাম এভিনিউ, ঢাকা, বাংলাদেশ",
   contactEmail: "contact@niagaracustombd.com",
+  heroMode: "video",
+  heroVideoUrl: null,
 };
 
 export async function getPublicSiteData(): Promise<PublicSiteData> {
@@ -44,6 +46,8 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
             addressEn: settings.addressEn || defaultSettings.addressEn,
             addressBn: settings.addressBn || defaultSettings.addressBn,
             contactEmail: settings.contactEmail || defaultSettings.contactEmail,
+            heroMode: settings.heroMode === "images" ? "images" : "video",
+            heroVideoUrl: settings.heroVideoUrl || null,
           }
         : defaultSettings,
       clientStories: clientStories.map((item) => ({

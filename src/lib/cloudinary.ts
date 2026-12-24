@@ -12,26 +12,27 @@ export default cloudinary;
 export async function uploadImage(file: File, folder = "niagara-custom") {
   const bytes = await file.arrayBuffer();
   const buffer = Buffer.from(bytes);
-  const dataUri = `data:${file.type || "image/jpeg"};base64,${buffer.toString("base64")}`;
+  const isVideo = (file.type || "").startsWith("video/");
+  const dataUri = `data:${file.type || (isVideo ? "video/mp4" : "image/jpeg")};base64,${buffer.toString("base64")}`;
 
   const result = await cloudinary.uploader.upload(dataUri, {
     folder,
-    resource_type: "image",
+    resource_type: isVideo ? "video" : "image",
     overwrite: false,
   });
 
   return {
     url: result.secure_url,
     publicId: result.public_id,
-    width: result.width,
-    height: result.height,
+    width: result.width || 0,
+    height: result.height || 0,
   };
 }
 
-export async function destroyImage(publicId?: string | null) {
+export async function destroyImage(publicId?: string | null, resourceType: "image" | "video" = "image") {
   if (!publicId) return;
   try {
-    await cloudinary.uploader.destroy(publicId, { resource_type: "image" });
+    await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
   } catch (error) {
     console.error("Cloudinary destroy failed", error);
   }

@@ -47,7 +47,7 @@ export default function AdminDashboard() {
   const [replySubject, setReplySubject] = useState("");
   const [replyMessage, setReplyMessage] = useState("");
 
-  const [settings, setSettings] = useState<AnyItem>({ logoUrl:"", logoPublicId:"", whatsappNumber:"", whatsappNumberIntl:"", phone:"", phoneIntl:"", addressEn:"", addressBn:"", contactEmail:"" });
+  const [settings, setSettings] = useState<AnyItem>({ logoUrl:"", logoPublicId:"", whatsappNumber:"", whatsappNumberIntl:"", phone:"", phoneIntl:"", addressEn:"", addressBn:"", contactEmail:"", heroMode:"video", heroVideoUrl:"", heroVideoPublicId:"" });
   const [clients, setClients] = useState<AnyItem[]>([]);
   const [services, setServices] = useState<AnyItem[]>([]);
   const [products, setProducts] = useState<AnyItem[]>([]);
@@ -480,8 +480,38 @@ export default function AdminDashboard() {
         {tab === "heroSlides" && (
           <div className="ad-panel">
             <div className="ad-panel__head">
-              <div><h3>Header / Hero Slider</h3><p className="ad-muted">Manage the homepage hero slider images. If no slides are added, the default hero video/background is used.</p></div>
-              <button className="ad-btn ad-btn--primary" onClick={() => openCreate("heroSlides")}>+ Add slide</button>
+              <div><h3>Header / Hero Slider</h3><p className="ad-muted">Choose whether the homepage hero uses a video or an image slider, then upload/manage the media here.</p></div>
+              <div className="ad-actions">
+                <button className="ad-btn" onClick={saveSettings} disabled={loading}>{loading ? "Saving..." : "Save hero settings"}</button>
+                <button className="ad-btn ad-btn--primary" onClick={() => openCreate("heroSlides")}>+ Add image slide</button>
+              </div>
+            </div>
+
+            <div className="ad-form-grid" style={{ marginBottom: 20 }}>
+              <Field label="Hero mode">
+                <Select value={settings.heroMode || "video"} onChange={(e) => setSettings({ ...settings, heroMode: e.target.value })}>
+                  <option value="video">Video</option>
+                  <option value="images">Image slider</option>
+                </Select>
+              </Field>
+              <div className="ad-field">
+                <span>Active mode</span>
+                <div className="ad-muted" style={{ padding: "10px 0" }}>{(settings.heroMode || "video") === "images" ? "Image slider will be shown on homepage hero." : "Video will be shown on homepage hero."}</div>
+              </div>
+
+              <div className="ad-field ad-field--full">
+                <span>Hero video (used when mode is Video)</span>
+                <div className="ad-upload-row">
+                  <input className="ad-input" type="file" accept="video/mp4,video/webm,video/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUpload(f, "niagara-custom/hero", (d) => setSettings({ ...settings, heroVideoUrl: d.url, heroVideoPublicId: d.publicId })); }} />
+                  {settings.heroVideoUrl ? <span className="ad-pill ad-pill--green">Video uploaded</span> : <span className="ad-muted">Default video will be used</span>}
+                </div>
+                <input className="ad-input" style={{ marginTop: 8 }} placeholder="or paste video URL (mp4/webm)" value={settings.heroVideoUrl || ""} onChange={(e) => setSettings({ ...settings, heroVideoUrl: e.target.value })} />
+                {settings.heroVideoUrl ? <p className="ad-muted" style={{ marginTop: 8, wordBreak: "break-all" }}>{settings.heroVideoUrl}</p> : null}
+              </div>
+            </div>
+
+            <div className="ad-panel__head" style={{ paddingTop: 0 }}>
+              <div><h4 style={{ margin: 0 }}>Image slides</h4><p className="ad-muted">These images are used when Hero mode is set to “Image slider”.</p></div>
             </div>
             <div className="ad-cards ad-cards--gallery">
               {heroSlides.map((item) => (
@@ -494,7 +524,7 @@ export default function AdminDashboard() {
                   </div>
                 </div>
               ))}
-              {heroSlides.length === 0 ? <p className="ad-empty">No hero slides yet. The default hero video will be shown.</p> : null}
+              {heroSlides.length === 0 ? <p className="ad-empty">No image slides yet. Add slides to use Image slider mode.</p> : null}
             </div>
           </div>
         )}

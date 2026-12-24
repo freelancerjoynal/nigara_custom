@@ -12,18 +12,21 @@ export default function HomeHero() {
   const dynamic = useDynamicData();
   const { hero } = c.home;
   const slides = dynamic?.heroSlides?.filter((s) => s.imageUrl) || [];
+  const heroMode = dynamic?.settings?.heroMode === "images" ? "images" : "video";
+  const heroVideoUrl = dynamic?.settings?.heroVideoUrl || undefined;
+  const showImageSlider = heroMode === "images" && slides.length > 0;
   const [index, setIndex] = useState(0);
 
   useEffect(() => {
-    if (slides.length <= 1) return;
+    if (!showImageSlider || slides.length <= 1) return;
     const t = window.setInterval(() => setIndex((i) => (i + 1) % slides.length), 4500);
     return () => window.clearInterval(t);
-  }, [slides.length]);
+  }, [showImageSlider, slides.length]);
 
   return (
     <section className="hero">
       <div className="hero__backdrop" aria-hidden="true">
-        {slides.length > 0 ? (
+        {showImageSlider ? (
           <div className="hero__slider">
             {slides.map((slide, i) => (
               <div key={slide.id} className={`hero__slide${i === index ? " is-active" : ""}`}>
@@ -32,7 +35,7 @@ export default function HomeHero() {
             ))}
           </div>
         ) : (
-          <MotionVideo className="hero__video" />
+          <MotionVideo className="hero__video" src={heroVideoUrl} />
         )}
       </div>
       <div className="hero__aura hero__aura--gold" aria-hidden="true" />

@@ -8,15 +8,17 @@ type MotionVideoProps = {
   poster?: string;
   label?: string;
   lazy?: boolean;
+  src?: string;
 };
 
-const videoSrc = "/videos/niagrawaterfall.mp4";
+const defaultVideoSrc = "/videos/niagrawaterfall.mp4";
 
 export default function MotionVideo({
   className = "",
   poster = "/pictures/herobg.png",
   label,
   lazy = false,
+  src,
 }: MotionVideoProps) {
   const c = useContent();
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -88,7 +90,7 @@ export default function MotionVideo({
       aria-hidden={label ? undefined : true}
       tabIndex={-1}
     >
-      <source src={videoSrc} type="video/mp4" />
+      <source src={src || defaultVideoSrc} type="video/mp4" />
       {c.common.videoFallback}
     </video>
   );

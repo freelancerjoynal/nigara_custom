@@ -18,6 +18,9 @@ model SiteSettings {
   addressEn          String   @default("Bangla Motor, Kazi Nazrul Islam Avenue, Dhaka, Bangladesh")
   addressBn          String   @default("বাংলা মোটর, কাজী নজরুল ইসলাম এভিনিউ, ঢাকা, বাংলাদেশ")
   contactEmail       String   @default("contact@niagaracustombd.com")
+  heroMode           String   @default("video")
+  heroVideoUrl       String?
+  heroVideoPublicId  String?
   updatedAt          DateTime @updatedAt
   createdAt          DateTime @default(now())
 }

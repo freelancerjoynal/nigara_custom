@@ -9,6 +9,8 @@ export type SiteSettingsData = {
   addressEn: string;
   addressBn: string;
   contactEmail: string;
+  heroMode: "video" | "images";
+  heroVideoUrl: string | null;
 };
 
 export type ProductData = {
