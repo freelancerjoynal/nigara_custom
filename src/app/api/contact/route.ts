@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { sendContactNotification } from "@/lib/mail";
+import { sendContactAutoReply, sendContactNotification } from "@/lib/mail";
 
 export async function POST(request: Request) {
   try {
@@ -24,6 +24,12 @@ export async function POST(request: Request) {
       await sendContactNotification({ name, business, email, phone, message });
     } catch (mailError) {
       console.error("Contact email failed", mailError);
+    }
+
+    try {
+      await sendContactAutoReply({ name, business, email, phone, message });
+    } catch (mailError) {
+      console.error("Contact auto-reply failed", mailError);
     }
 
     return NextResponse.json({ ok: true, id: submission.id });
