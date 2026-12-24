@@ -91,7 +91,11 @@ export default function AdminDashboard() {
       if (t === "products") { const d = await api("/api/admin/products"); setProducts(d.items || []); }
       if (t === "posts") { const d = await api("/api/admin/posts"); setPosts(d.items || []); }
       if (t === "gallery") { const d = await api("/api/admin/gallery"); setGallery(d.items || []); }
-      if (t === "heroSlides") { const d = await api("/api/admin/hero-slides"); setHeroSlides(d.items || []); }
+      if (t === "heroSlides") {
+        const [s, hs] = await Promise.all([api("/api/admin/settings"), api("/api/admin/hero-slides")]);
+        if (s?.settings) setSettings(s.settings);
+        setHeroSlides(hs.items || []);
+      }
       if (t === "contacts") { const d = await api("/api/admin/contacts"); setContacts(d.items || []); }
     } catch (e: any) { setErr(e.message || "Failed to load data"); }
     finally { setLoading(false); }
@@ -124,6 +128,24 @@ export default function AdminDashboard() {
     setLoading(true); setErr(null); setMsg(null);
     try { await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(settings) }); setMsg("Settings saved."); }
     catch (e: any) { setErr(e.message); } finally { setLoading(false); }
+  };
+
+  const saveHeroSettings = async (patch: AnyItem) => {
+    const next = { ...settings, ...patch };
+    setSettings(next);
+    setLoading(true); setErr(null); setMsg(null);
+    try {
+      await api("/api/admin/settings", { method: "PUT", body: JSON.stringify(next) });
+      setMsg(patch.heroMode ? (patch.heroMode === "video" ? "Video mode is now active on the homepage." : "Image slider mode is now active on the homepage.") : "Hero video saved.");
+    } catch (e: any) { setErr(e.message); } finally { setLoading(false); }
+  };
+
+  const onHeroVideoUpload = async (file: File) => {
+    setLoading(true); setErr(null); setMsg(null);
+    try {
+      const data = await uploadFile(file, "niagara-custom/hero");
+      await saveHeroSettings({ heroVideoUrl: data.url, heroVideoPublicId: data.publicId });
+    } catch (e: any) { setErr(e.message); } finally { setLoading(false); }
   };
 
   const logout = async () => { await fetch("/api/admin/logout", { method: "POST" }); window.location.href = "/admin/login"; };
@@ -477,57 +499,124 @@ export default function AdminDashboard() {
           </div>
         )}
 
-        {tab === "heroSlides" && (
-          <div className="ad-panel">
-            <div className="ad-panel__head">
-              <div><h3>Header / Hero Slider</h3><p className="ad-muted">Choose whether the homepage hero uses a video or an image slider, then upload/manage the media here.</p></div>
-              <div className="ad-actions">
-                <button className="ad-btn" onClick={saveSettings} disabled={loading}>{loading ? "Saving..." : "Save hero settings"}</button>
-                <button className="ad-btn ad-btn--primary" onClick={() => openCreate("heroSlides")}>+ Add image slide</button>
+        {tab === "heroSlides" && (() => {
+          const heroMode = settings.heroMode === "images" ? "images" : "video";
+          const videoUrl = settings.heroVideoUrl || "/videos/niagrawaterfall.mp4";
+          return (
+          <div className="ad-hero-page">
+            <div className="ad-hero-page__banner">
+              <div>
+                <p className="ad-hero-page__eyebrow">Homepage hero studio</p>
+                <h2>Hero Slider</h2>
+                <p className="ad-hero-page__banner-text">Pick one hero experience for your homepage — a single video or a rotating image collection.</p>
+              </div>
+              <div className="ad-hero-page__status">
+                <span className="ad-hero-page__status-dot" />
+                {heroMode === "video" ? "Video mode active" : "Image slider active"}
               </div>
             </div>
 
-            <div className="ad-form-grid" style={{ marginBottom: 20 }}>
-              <Field label="Hero mode">
-                <Select value={settings.heroMode || "video"} onChange={(e) => setSettings({ ...settings, heroMode: e.target.value })}>
-                  <option value="video">Video</option>
-                  <option value="images">Image slider</option>
-                </Select>
-              </Field>
-              <div className="ad-field">
-                <span>Active mode</span>
-                <div className="ad-muted" style={{ padding: "10px 0" }}>{(settings.heroMode || "video") === "images" ? "Image slider will be shown on homepage hero." : "Video will be shown on homepage hero."}</div>
-              </div>
+            <div className="ad-hero-tabs" role="tablist" aria-label="Hero slider type">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={heroMode === "video"}
+                className={`ad-hero-tab${heroMode === "video" ? " is-active" : ""}`}
+                onClick={() => heroMode !== "video" && saveHeroSettings({ heroMode: "video" })}
+              >
+                <span className="ad-hero-tab__icon">▶</span>
+                <span className="ad-hero-tab__text"><strong>Hero Video</strong><small>One uploaded video</small></span>
+                {heroMode === "video" ? <span className="ad-hero-tab__check">Active</span> : null}
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={heroMode === "images"}
+                className={`ad-hero-tab${heroMode === "images" ? " is-active" : ""}`}
+                onClick={() => heroMode !== "images" && saveHeroSettings({ heroMode: "images" })}
+              >
+                <span className="ad-hero-tab__icon">▦</span>
+                <span className="ad-hero-tab__text"><strong>Image Slider</strong><small>{heroSlides.length} slide{heroSlides.length === 1 ? "" : "s"} in collection</small></span>
+                {heroMode === "images" ? <span className="ad-hero-tab__check">Active</span> : null}
+              </button>
+            </div>
 
-              <div className="ad-field ad-field--full">
-                <span>Hero video (used when mode is Video)</span>
-                <div className="ad-upload-row">
-                  <input className="ad-input" type="file" accept="video/mp4,video/webm,video/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onUpload(f, "niagara-custom/hero", (d) => setSettings({ ...settings, heroVideoUrl: d.url, heroVideoPublicId: d.publicId })); }} />
-                  {settings.heroVideoUrl ? <span className="ad-pill ad-pill--green">Video uploaded</span> : <span className="ad-muted">Default video will be used</span>}
+            {heroMode === "video" ? (
+              <section className="ad-hero-view ad-hero-view--video" role="tabpanel">
+                <div className="ad-hero-view__head">
+                  <div>
+                    <p className="ad-hero-page__eyebrow">Video mode</p>
+                    <h3>{settings.heroVideoUrl ? "Your uploaded hero video" : "Default hero video"}</h3>
+                    <p className="ad-muted">This is the only video shown on the homepage hero in Video mode. Upload a new one or paste a hosted URL to replace it.</p>
+                  </div>
+                  <span className={`ad-pill ${settings.heroVideoUrl ? "ad-pill--green" : "ad-pill--gray"}`}>{settings.heroVideoUrl ? "Custom video" : "Site default"}</span>
                 </div>
-                <input className="ad-input" style={{ marginTop: 8 }} placeholder="or paste video URL (mp4/webm)" value={settings.heroVideoUrl || ""} onChange={(e) => setSettings({ ...settings, heroVideoUrl: e.target.value })} />
-                {settings.heroVideoUrl ? <p className="ad-muted" style={{ marginTop: 8, wordBreak: "break-all" }}>{settings.heroVideoUrl}</p> : null}
-              </div>
-            </div>
 
-            <div className="ad-panel__head" style={{ paddingTop: 0 }}>
-              <div><h4 style={{ margin: 0 }}>Image slides</h4><p className="ad-muted">These images are used when Hero mode is set to “Image slider”.</p></div>
-            </div>
-            <div className="ad-cards ad-cards--gallery">
-              {heroSlides.map((item) => (
-                <div className="ad-card" key={item.id}>
-                  <div className="ad-card__img">{item.imageUrl ? <img src={item.imageUrl} alt="" /> : <div className="ad-empty">No image</div>}</div>
-                  <div className="ad-card__body">
-                    <div className="ad-card__top"><h4>{item.altEn || "Hero slide"}</h4><span className={`ad-pill ${item.active ? "ad-pill--green" : "ad-pill--gray"}`}>{item.active ? "Active" : "Hidden"}</span></div>
-                    <p className="ad-muted">Sort: {item.sortOrder ?? 0}</p>
-                    <div className="ad-actions"><button className="ad-btn ad-btn--sm" onClick={() => openEdit("heroSlides", item)}>Edit</button><button className="ad-btn ad-btn--sm ad-btn--danger" onClick={() => deleteItem("heroSlides", item.id)}>Delete</button></div>
+                <div className="ad-hero-stage">
+                  <video key={videoUrl} src={videoUrl} poster="/pictures/herobg.png" controls playsInline preload="metadata" className="ad-hero-stage__video" />
+                </div>
+
+                <div className="ad-hero-video-tools">
+                  <div className="ad-hero-tool">
+                    <span className="ad-hero-tool__label">Upload / replace video</span>
+                    <input className="ad-input" type="file" accept="video/mp4,video/webm,video/*" onChange={(e) => { const f = e.target.files?.[0]; if (f) onHeroVideoUpload(f); e.target.value = ""; }} />
+                    <p className="ad-muted">MP4 or WebM, stored in Cloudinary (niagara-custom/hero).</p>
+                  </div>
+                  <div className="ad-hero-tool">
+                    <span className="ad-hero-tool__label">Or use a hosted video URL</span>
+                    <input className="ad-input" placeholder="https://.../hero-video.mp4" value={settings.heroVideoUrl || ""} onChange={(e) => setSettings({ ...settings, heroVideoUrl: e.target.value })} />
+                    <div className="ad-actions" style={{ marginTop: ".75rem" }}>
+                      <button className="ad-btn ad-btn--primary" onClick={() => saveHeroSettings({})} disabled={loading}>{loading ? "Saving..." : "Save hero video"}</button>
+                      {settings.heroVideoUrl ? <button className="ad-btn ad-btn--danger" onClick={() => saveHeroSettings({ heroVideoUrl: "", heroVideoPublicId: "" })} disabled={loading}>Remove video</button> : null}
+                    </div>
                   </div>
                 </div>
-              ))}
-              {heroSlides.length === 0 ? <p className="ad-empty">No image slides yet. Add slides to use Image slider mode.</p> : null}
-            </div>
+              </section>
+            ) : (
+              <section className="ad-hero-view ad-hero-view--images" role="tabpanel">
+                <div className="ad-hero-view__head">
+                  <div>
+                    <p className="ad-hero-page__eyebrow">Image slider mode</p>
+                    <h3>Slide collection</h3>
+                    <p className="ad-muted">These cards rotate on the homepage hero. Use sort order to control the sequence.</p>
+                  </div>
+                  <button className="ad-btn ad-btn--primary" onClick={() => openCreate("heroSlides")}>+ Add image slide</button>
+                </div>
+
+                <div className="ad-hero-slide-grid">
+                  {heroSlides.map((item, i) => (
+                    <article className="ad-hero-slide-card" key={item.id}>
+                      <div className="ad-hero-slide-card__media">
+                        {item.imageUrl ? <img src={item.imageUrl} alt={item.altEn || ""} /> : <div className="ad-empty">No image</div>}
+                        <span className="ad-hero-slide-card__index">{String(i + 1).padStart(2, "0")}</span>
+                      </div>
+                      <div className="ad-hero-slide-card__body">
+                        <div className="ad-hero-slide-card__top">
+                          <h4>{item.altEn || `Hero slide ${i + 1}`}</h4>
+                          <span className={`ad-pill ${item.active ? "ad-pill--green" : "ad-pill--gray"}`}>{item.active ? "Active" : "Hidden"}</span>
+                        </div>
+                        <p className="ad-muted">Sort: {item.sortOrder ?? 0}{item.altBn ? ` · ${item.altBn}` : ""}</p>
+                        <div className="ad-actions">
+                          <button className="ad-btn ad-btn--sm" onClick={() => openEdit("heroSlides", item)}>Edit</button>
+                          <button className="ad-btn ad-btn--sm ad-btn--danger" onClick={() => deleteItem("heroSlides", item.id)}>Delete</button>
+                        </div>
+                      </div>
+                    </article>
+                  ))}
+                  {heroSlides.length === 0 ? (
+                    <div className="ad-hero-slides-empty">
+                      <span className="ad-hero-slides-empty__icon">▦</span>
+                      <h4>No image slides yet</h4>
+                      <p className="ad-muted">Add your first hero image slide to build the collection. Until then, the homepage falls back to the hero video.</p>
+                      <button className="ad-btn ad-btn--primary" onClick={() => openCreate("heroSlides")}>+ Add image slide</button>
+                    </div>
+                  ) : null}
+                </div>
+              </section>
+            )}
           </div>
-        )}
+          );
+        })()}
 
         {tab === "contacts" && (
           <div className="ad-panel">
