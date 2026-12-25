@@ -88,6 +88,7 @@ function mergeContent(base: Content, dynamicData: PublicSiteData | null, locale:
   merged.whatsapp.quoteUrl = whatsappLinkForNumber(settings.whatsappNumberIntl || settings.whatsappNumber, quoteMessage);
   merged.whatsapp.chatUrl = whatsappLinkForNumber(settings.whatsappNumberIntl || settings.whatsappNumber, chatMessage);
 
+  merged.data.clientReviews = localized.clientReviews;
   if (localized.clientStories.length > 0) merged.data.clientStories = localized.clientStories;
   if (localized.services.length > 0) merged.data.services = localized.services;
   if (localized.galleryImages.length > 0) merged.data.galleryImages = localized.galleryImages;

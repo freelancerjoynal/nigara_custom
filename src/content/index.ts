@@ -21,6 +21,7 @@ export function getContent(locale: Locale): Content {
 }
 
 export type {
+  ClientReviewItem,
   ClientStoryItem,
   Content,
   FaqItem,

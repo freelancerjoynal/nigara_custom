@@ -1,4 +1,4 @@
-import type { ClientStoryItem, ImageTextItem, TextItem } from "@/content";
+import type { ClientReviewItem, ClientStoryItem, ImageTextItem, TextItem } from "@/content";
 
 export type SiteSettingsData = {
   logoUrl: string | null;
@@ -42,6 +42,11 @@ export type HeroSlideData = {
   altBn: string;
 };
 
+export type ClientReviewData = {
+  id: string;
+  imageUrl: string;
+};
+
 export type PublicSiteData = {
   settings: SiteSettingsData;
   clientStories: Array<ClientStoryItem & { nameEn: string; nameBn: string; sectorEn: string; sectorBn: string; projectEn: string; projectBn: string; labelEn: string; labelBn: string; feedbackEn: string; feedbackBn: string; detailEn: string; detailBn: string }>;
@@ -50,6 +55,7 @@ export type PublicSiteData = {
   blogPosts: BlogPostData[];
   galleryImages: Array<ImageTextItem & { titleEn: string; titleBn: string; captionEn: string; captionBn: string; altEn: string; altBn: string }>;
   heroSlides: HeroSlideData[];
+  clientReviews: ClientReviewData[];
 };
 
 function normalizePhone(value: string) {
@@ -112,6 +118,11 @@ export function localizePublicData(data: PublicSiteData, locale: "en" | "bn") {
       id: item.id,
       imageUrl: item.imageUrl,
       alt: isBn ? item.altBn : item.altEn,
+    })),
+    clientReviews: (data.clientReviews || []).map((item, index): ClientReviewItem => ({
+      id: item.id,
+      image: item.imageUrl,
+      alt: `${isBn ? "ক্লায়েন্ট রিভিউ স্ক্রিনশট" : "Client review screenshot"} ${index + 1}`,
     })),
   };
 }

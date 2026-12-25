@@ -25,7 +25,7 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
   cacheLife("hours");
 
   try {
-    const [settings, clientStories, services, products, blogPosts, galleryImages, heroSlides] = await Promise.all([
+    const [settings, clientStories, services, products, blogPosts, galleryImages, heroSlides, clientReviews] = await Promise.all([
       prisma.siteSettings.findUnique({ where: { id: 1 } }),
       prisma.clientStory.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] }),
       prisma.service.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] }),
@@ -33,6 +33,7 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
       prisma.blogPost.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] }),
       prisma.galleryImage.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] }),
       prisma.heroSlide.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] }).catch(() => []),
+      prisma.clientReview.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }] }).catch(() => []),
     ]);
 
     return {
@@ -122,6 +123,10 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
         altEn: item.altEn,
         altBn: item.altBn,
       })),
+      clientReviews: clientReviews.map((item) => ({
+        id: item.id,
+        imageUrl: item.imageUrl,
+      })),
     };
   } catch (error) {
     console.error("getPublicSiteData failed, using static content fallback", error);
@@ -133,6 +138,7 @@ export async function getPublicSiteData(): Promise<PublicSiteData> {
       blogPosts: [],
       galleryImages: [],
       heroSlides: [],
+      clientReviews: [],
     };
   }
 }

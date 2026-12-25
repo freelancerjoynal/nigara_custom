@@ -24,6 +24,12 @@ export type ClientStoryItem = {
   detail: string;
 };
 
+export type ClientReviewItem = {
+  id: string;
+  image: string;
+  alt: string;
+};
+
 export type TitleParts = {
   before: string;
   accent: string;
@@ -141,6 +147,7 @@ export type Content = {
     orderSteps: TextItem[];
     galleryImages: ImageTextItem[];
     clientStories: ClientStoryItem[];
+    clientReviews: ClientReviewItem[];
   };
 
   home: {
@@ -197,6 +204,12 @@ export type Content = {
     };
     why: SectionCopy;
     gallery: SectionCopy & { viewAll: string };
+    reviews: SectionCopy & {
+      previous: string;
+      next: string;
+      carouselAria: string;
+      screenshotAlt: string;
+    };
     faq: SectionCopy & { items: FaqItem[] };
     cta: {
       eyebrow: string;

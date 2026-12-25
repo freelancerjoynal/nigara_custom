@@ -307,6 +307,7 @@ export const bn: Content = {
         height: 1125,
       },
     ],
+    clientReviews: [],
     clientStories: [
       {
         id: "NCW-001",
@@ -638,6 +639,16 @@ export const bn: Content = {
       eyebrow: "গ্যালারি থেকে",
       title: { before: "বিশদগুলোর ", accent: "কাছ থেকে দেখুন।" },
       viewAll: "সম্পূর্ণ গ্যালারি দেখুন",
+    },
+    reviews: {
+      eyebrow: "ক্লায়েন্ট রিভিউ",
+      title: { before: "ব্যবসাগুলোর আস্থা,", accent: " তাদের নিজের ভাষায়।" },
+      description:
+        "কাস্টম ব্র্যান্ডেড বোতল পেয়ে আমাদের ক্লায়েন্টদের শেয়ার করা প্রকৃত রিভিউ স্ক্রিনশট।",
+      previous: "আগের রিভিউ",
+      next: "পরের রিভিউ",
+      carouselAria: "ক্লায়েন্ট রিভিউ স্ক্রিনশট",
+      screenshotAlt: "ক্লায়েন্ট রিভিউ স্ক্রিনশট",
     },
     faq: {
       eyebrow: "দ্রুত উত্তর",

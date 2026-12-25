@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-type Tab = "dashboard" | "settings" | "clients" | "services" | "products" | "posts" | "gallery" | "heroSlides" | "contacts";
+type Tab = "dashboard" | "settings" | "clients" | "reviews" | "services" | "products" | "posts" | "gallery" | "heroSlides" | "contacts";
 type AnyItem = Record<string, any>;
 
 async function api(path: string, options?: RequestInit) {
@@ -23,6 +23,7 @@ async function uploadFile(file: File, folder: string) {
 }
 
 const emptyClient = { slug:"", imageUrl:"", publicId:"", sortOrder:0, active:true, nameEn:"", nameBn:"", sectorEn:"", sectorBn:"", projectEn:"", projectBn:"", labelEn:"", labelBn:"", feedbackEn:"", feedbackBn:"", detailEn:"", detailBn:"" };
+const emptyReview = { sortOrder:0, active:true, imageUrl:"", publicId:"" };
 const emptyService = { number:"", sortOrder:0, active:true, titleEn:"", titleBn:"", descriptionEn:"", descriptionBn:"", imageUrl:"", publicId:"" };
 const emptyProduct = { sortOrder:0, active:true, titleEn:"", titleBn:"", noteEn:"", noteBn:"", imageUrl:"", publicId:"", accent:"blue" };
 const emptyPost = { slug:"", sortOrder:0, active:true, imageUrl:"", publicId:"", titleEn:"", titleBn:"", excerptEn:"", excerptBn:"", bodyEn:"", bodyBn:"" };
@@ -41,7 +42,7 @@ export default function AdminDashboard() {
   const [loading, setLoading] = useState(false);
   const [msg, setMsg] = useState<string | null>(null);
   const [err, setErr] = useState<string | null>(null);
-  const [modal, setModal] = useState<null | "clients" | "services" | "products" | "posts" | "gallery" | "heroSlides">(null);
+  const [modal, setModal] = useState<null | "clients" | "reviews" | "services" | "products" | "posts" | "gallery" | "heroSlides">(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [contactDetail, setContactDetail] = useState<AnyItem | null>(null);
   const [replySubject, setReplySubject] = useState("");
@@ -49,6 +50,7 @@ export default function AdminDashboard() {
 
   const [settings, setSettings] = useState<AnyItem>({ logoUrl:"", logoPublicId:"", whatsappNumber:"", whatsappNumberIntl:"", phone:"", phoneIntl:"", addressEn:"", addressBn:"", contactEmail:"", heroMode:"video", heroVideoUrl:"", heroVideoPublicId:"" });
   const [clients, setClients] = useState<AnyItem[]>([]);
+  const [reviews, setReviews] = useState<AnyItem[]>([]);
   const [services, setServices] = useState<AnyItem[]>([]);
   const [products, setProducts] = useState<AnyItem[]>([]);
   const [posts, setPosts] = useState<AnyItem[]>([]);
@@ -57,6 +59,7 @@ export default function AdminDashboard() {
   const [contacts, setContacts] = useState<AnyItem[]>([]);
 
   const [clientForm, setClientForm] = useState<AnyItem>(emptyClient);
+  const [reviewForm, setReviewForm] = useState<AnyItem>(emptyReview);
   const [serviceForm, setServiceForm] = useState<AnyItem>(emptyService);
   const [productForm, setProductForm] = useState<AnyItem>(emptyProduct);
   const [postForm, setPostForm] = useState<AnyItem>(emptyPost);
@@ -70,12 +73,13 @@ export default function AdminDashboard() {
       if (t === "dashboard") {
         const results = await Promise.allSettled([
           api("/api/admin/settings"), api("/api/admin/clients"), api("/api/admin/services"),
-          api("/api/admin/products"), api("/api/admin/posts"), api("/api/admin/gallery"), api("/api/admin/hero-slides"), api("/api/admin/contacts"),
+          api("/api/admin/products"), api("/api/admin/posts"), api("/api/admin/gallery"), api("/api/admin/hero-slides"), api("/api/admin/contacts"), api("/api/admin/reviews"),
         ]);
         const val = (i: number) => results[i].status === "fulfilled" ? (results[i] as PromiseFulfilledResult<any>).value : null;
-        const s = val(0), c = val(1), sv = val(2), p = val(3), b = val(4), g = val(5), hs = val(6), ct = val(7);
+        const s = val(0), c = val(1), sv = val(2), p = val(3), b = val(4), g = val(5), hs = val(6), ct = val(7), rv = val(8);
         if (s?.settings) setSettings(s.settings);
         if (c) setClients(c.items || []);
+        if (rv) setReviews(rv.items || []);
         if (sv) setServices(sv.items || []);
         if (p) setProducts(p.items || []);
         if (b) setPosts(b.items || []);
@@ -87,6 +91,7 @@ export default function AdminDashboard() {
       }
       if (t === "settings") { const d = await api("/api/admin/settings"); if (d.settings) setSettings(d.settings); }
       if (t === "clients") { const d = await api("/api/admin/clients"); setClients(d.items || []); }
+      if (t === "reviews") { const d = await api("/api/admin/reviews"); setReviews(d.items || []); }
       if (t === "services") { const d = await api("/api/admin/services"); setServices(d.items || []); }
       if (t === "products") { const d = await api("/api/admin/products"); setProducts(d.items || []); }
       if (t === "posts") { const d = await api("/api/admin/posts"); setPosts(d.items || []); }
@@ -116,13 +121,14 @@ export default function AdminDashboard() {
 
   const stats = useMemo(() => ([
     { label: "Clients", value: clients.length, tone: "blue", tab: "clients" as Tab },
+    { label: "Client Reviews", value: reviews.length, tone: "pink", tab: "reviews" as Tab },
     { label: "Services", value: services.length, tone: "green", tab: "services" as Tab },
     { label: "Products", value: products.length, tone: "gold", tab: "products" as Tab },
     { label: "Blog Posts", value: posts.length, tone: "purple", tab: "posts" as Tab },
     { label: "Gallery Images", value: gallery.length, tone: "pink", tab: "gallery" as Tab },
     { label: "Hero Slides", value: heroSlides.length, tone: "blue", tab: "heroSlides" as Tab },
     { label: "Contact Messages", value: contacts.length, tone: "teal", tab: "contacts" as Tab },
-  ]), [clients, services, products, posts, gallery, heroSlides, contacts]);
+  ]), [clients, reviews, services, products, posts, gallery, heroSlides, contacts]);
 
   const saveSettings = async () => {
     setLoading(true); setErr(null); setMsg(null);
@@ -150,9 +156,10 @@ export default function AdminDashboard() {
 
   const logout = async () => { await fetch("/api/admin/logout", { method: "POST" }); window.location.href = "/admin/login"; };
 
-  const openCreate = (kind: "clients"|"services"|"products"|"posts"|"gallery"|"heroSlides") => {
+  const openCreate = (kind: "clients"|"reviews"|"services"|"products"|"posts"|"gallery"|"heroSlides") => {
     setEditingId(null); setErr(null); setMsg(null);
     if (kind === "clients") setClientForm(emptyClient);
+    if (kind === "reviews") setReviewForm(emptyReview);
     if (kind === "services") setServiceForm(emptyService);
     if (kind === "products") setProductForm(emptyProduct);
     if (kind === "posts") setPostForm(emptyPost);
@@ -160,9 +167,10 @@ export default function AdminDashboard() {
     if (kind === "heroSlides") setHeroSlideForm(emptyHeroSlide);
     setModal(kind);
   };
-  const openEdit = (kind: "clients"|"services"|"products"|"posts"|"gallery"|"heroSlides", item: AnyItem) => {
+  const openEdit = (kind: "clients"|"reviews"|"services"|"products"|"posts"|"gallery"|"heroSlides", item: AnyItem) => {
     setEditingId(item.id); setErr(null); setMsg(null);
     if (kind === "clients") setClientForm({ ...emptyClient, ...item });
+    if (kind === "reviews") setReviewForm({ ...emptyReview, ...item });
     if (kind === "services") setServiceForm({ ...emptyService, ...item });
     if (kind === "products") setProductForm({ ...emptyProduct, ...item });
     if (kind === "posts") setPostForm({ ...emptyPost, ...item });
@@ -172,7 +180,11 @@ export default function AdminDashboard() {
   };
   const closeModal = () => { setModal(null); setEditingId(null); };
 
-  const saveItem = async (kind: "clients"|"services"|"products"|"posts"|"gallery"|"heroSlides", form: AnyItem) => {
+  const saveItem = async (kind: "clients"|"reviews"|"services"|"products"|"posts"|"gallery"|"heroSlides", form: AnyItem) => {
+    if (kind === "reviews" && !String(form.imageUrl || "").trim()) {
+      setErr("Please upload a review screenshot first.");
+      return;
+    }
     setLoading(true); setErr(null); setMsg(null);
     try {
       const apiKind = kind === "heroSlides" ? "hero-slides" : kind;
@@ -227,6 +239,7 @@ export default function AdminDashboard() {
     { id: "dashboard" as Tab, label: "Dashboard", icon: "▣" },
     { id: "settings" as Tab, label: "Settings", icon: "⚙" },
     { id: "clients" as Tab, label: "Clients", icon: "◌" },
+    { id: "reviews" as Tab, label: "Client Reviews", icon: "★" },
     { id: "services" as Tab, label: "Services", icon: "◈" },
     { id: "products" as Tab, label: "Products", icon: "◍" },
     { id: "posts" as Tab, label: "Blog Posts", icon: "✎" },
@@ -235,7 +248,7 @@ export default function AdminDashboard() {
     { id: "contacts" as Tab, label: "Contacts", icon: "✉" },
   ];
 
-  const titleMap: Record<Tab,string> = { dashboard:"Dashboard", settings:"Site Settings", clients:"Clients", services:"Services", products:"Products", posts:"Blog Posts", gallery:"Gallery", heroSlides:"Hero Slider", contacts:"Contact Messages" };
+  const titleMap: Record<Tab,string> = { dashboard:"Dashboard", settings:"Site Settings", clients:"Clients", reviews:"Client Reviews", services:"Services", products:"Products", posts:"Blog Posts", gallery:"Gallery", heroSlides:"Hero Slider", contacts:"Contact Messages" };
 
   return (
     <div className="ad-shell">
@@ -359,6 +372,7 @@ export default function AdminDashboard() {
                 <div className="ad-panel__head"><h3>Quick actions</h3></div>
                 <div className="ad-quick">
                   <button className="ad-quick__btn" onClick={() => { setTab("clients"); openCreate("clients"); }}><span>+</span>Add client</button>
+                  <button className="ad-quick__btn" onClick={() => { setTab("reviews"); openCreate("reviews"); }}><span>+</span>Add review screenshot</button>
                   <button className="ad-quick__btn" onClick={() => { setTab("services"); openCreate("services"); }}><span>+</span>Add service</button>
                   <button className="ad-quick__btn" onClick={() => { setTab("products"); openCreate("products"); }}><span>+</span>Add product</button>
                   <button className="ad-quick__btn" onClick={() => { setTab("posts"); openCreate("posts"); }}><span>+</span>Add blog post</button>
@@ -411,6 +425,25 @@ export default function AdminDashboard() {
                   {clients.length === 0 ? <tr><td colSpan={5} className="ad-empty">No clients yet.</td></tr> : null}
                 </tbody>
               </table>
+            </div>
+          </div>
+        )}
+
+        {tab === "reviews" && (
+          <div className="ad-panel">
+            <div className="ad-panel__head"><div><h3>Client review screenshots</h3><p className="ad-muted">Upload review screenshots only. These appear in the homepage carousel just before the FAQ section (4 per row).</p></div><button className="ad-btn ad-btn--primary" onClick={() => openCreate("reviews")}>+ Add review screenshot</button></div>
+            <div className="ad-cards ad-cards--gallery">
+              {reviews.map((item) => (
+                <div className="ad-card" key={item.id}>
+                  <div className="ad-card__img">{item.imageUrl ? <img src={item.imageUrl} alt="" /> : <div className="ad-empty">No screenshot</div>}</div>
+                  <div className="ad-card__body">
+                    <div className="ad-card__top"><h4>Review screenshot</h4><span className={`ad-pill ${item.active ? "ad-pill--green" : "ad-pill--gray"}`}>{item.active ? "Active" : "Hidden"}</span></div>
+                    <p className="ad-muted">Sort: {item.sortOrder ?? 0}</p>
+                    <div className="ad-actions"><button className="ad-btn ad-btn--sm" onClick={() => openEdit("reviews", item)}>Edit</button><button className="ad-btn ad-btn--sm ad-btn--danger" onClick={() => deleteItem("reviews", item.id)}>Delete</button></div>
+                  </div>
+                </div>
+              ))}
+              {reviews.length === 0 ? <p className="ad-empty">No review screenshots yet.</p> : null}
             </div>
           </div>
         )}
@@ -686,7 +719,7 @@ export default function AdminDashboard() {
             <div className="ad-modal__head">
               <div>
                 <p className="ad-topbar__eyebrow">{editingId ? "Edit" : "Create new"}</p>
-                <h2>{editingId ? "Edit" : "Add"} {modal === "posts" ? "blog post" : modal === "gallery" ? "gallery image" : modal === "heroSlides" ? "hero slide" : modal.slice(0,-1)}</h2>
+                <h2>{editingId ? "Edit" : "Add"} {modal === "posts" ? "blog post" : modal === "gallery" ? "gallery image" : modal === "heroSlides" ? "hero slide" : modal === "reviews" ? "review screenshot" : modal.slice(0,-1)}</h2>
               </div>
               <button className="ad-modal__close" onClick={closeModal} aria-label="Close">×</button>
             </div>
@@ -712,6 +745,26 @@ export default function AdminDashboard() {
                   <Field label="Upload image"><input className="ad-input" type="file" accept="image/*" onChange={e => { const f = e.target.files?.[0]; if (f) onUpload(f, "niagara-custom/clients", (d) => setClientForm({ ...clientForm, imageUrl: d.url, publicId: d.publicId })); }} /></Field>
                   <Field label="Active"><Select value={clientForm.active ? "1" : "0"} onChange={e => setClientForm({ ...clientForm, active: e.target.value === "1" })}><option value="1">Yes</option><option value="0">No</option></Select></Field>
                   <div className="ad-field"><span>Preview</span><div className="ad-logo-preview">{clientForm.imageUrl ? <img src={clientForm.imageUrl} alt="" /> : <span className="ad-muted">No image</span>}</div></div>
+                </div>
+              )}
+
+              {modal === "reviews" && (
+                <div className="ad-form-grid">
+                  <Field label="Upload review screenshot">
+                    <input
+                      className="ad-input"
+                      type="file"
+                      accept="image/*"
+                      onChange={e => {
+                        const f = e.target.files?.[0];
+                        if (f) onUpload(f, "niagara-custom/reviews", (d) => setReviewForm({ ...reviewForm, imageUrl: d.url, publicId: d.publicId }));
+                        e.target.value = "";
+                      }}
+                    />
+                  </Field>
+                  <Field label="Sort order"><Input type="number" value={reviewForm.sortOrder} onChange={e => setReviewForm({ ...reviewForm, sortOrder: Number(e.target.value) })} /></Field>
+                  <Field label="Active"><Select value={reviewForm.active ? "1" : "0"} onChange={e => setReviewForm({ ...reviewForm, active: e.target.value === "1" })}><option value="1">Yes</option><option value="0">No</option></Select></Field>
+                  <div className="ad-field ad-field--full"><span>Screenshot preview</span><div className="ad-logo-preview">{reviewForm.imageUrl ? <img src={reviewForm.imageUrl} alt="" /> : <span className="ad-muted">Upload a screenshot to preview</span>}</div></div>
                 </div>
               )}
 
@@ -792,6 +845,7 @@ export default function AdminDashboard() {
               <button className="ad-btn" onClick={closeModal}>Cancel</button>
               <button className="ad-btn ad-btn--primary" disabled={loading} onClick={() => {
                 if (modal === "clients") saveItem("clients", clientForm);
+                if (modal === "reviews") saveItem("reviews", reviewForm);
                 if (modal === "services") saveItem("services", serviceForm);
                 if (modal === "products") saveItem("products", productForm);
                 if (modal === "posts") saveItem("posts", postForm);

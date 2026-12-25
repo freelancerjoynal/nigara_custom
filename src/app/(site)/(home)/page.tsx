@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { en } from "@/content";
 import BrandMarquee from "@/components/global/BrandMarquee";
 import {
+  ClientReviews,
   ClientsSection,
   ColorfulServices,
   FAQBand,
@@ -38,6 +39,7 @@ export default function HomePage() {
       <SectorsBand />
       <WhyNiagara />
       <GalleryTeaser />
+      <ClientReviews />
       <FAQBand />
       <HomeCTA />
     </>

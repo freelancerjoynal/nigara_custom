@@ -311,6 +311,7 @@ export const en: Content = {
         height: 1125,
       },
     ],
+    clientReviews: [],
     clientStories: [
       {
         id: "NCW-001",
@@ -652,6 +653,16 @@ export const en: Content = {
       eyebrow: "From the gallery",
       title: { before: "A closer look at", accent: " the details." },
       viewAll: "View full gallery",
+    },
+    reviews: {
+      eyebrow: "Client reviews",
+      title: { before: "Trusted by businesses,", accent: " in their own words." },
+      description:
+        "Real feedback screenshots shared by our clients after receiving their custom branded bottles.",
+      previous: "Previous review",
+      next: "Next review",
+      carouselAria: "Client review screenshots",
+      screenshotAlt: "Client review screenshot",
     },
     faq: {
       eyebrow: "Quick answers",

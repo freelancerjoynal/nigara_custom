@@ -1,3 +1,4 @@
+export { default as ClientReviews } from "./ClientReviews";
 export { default as ClientShowcase } from "./ClientShowcase";
 export { default as ClientsSection } from "./ClientsSection";
 export { default as ColorfulServices } from "./ColorfulServices";
