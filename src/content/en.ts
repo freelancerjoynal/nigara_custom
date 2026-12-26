@@ -656,9 +656,9 @@ export const en: Content = {
     },
     reviews: {
       eyebrow: "Client reviews",
-      title: { before: "Trusted by businesses,", accent: " in their own words." },
+      title: { before: "See what our clients", accent: " have to say." },
       description:
-        "Real feedback screenshots shared by our clients after receiving their custom branded bottles.",
+        "Real feedback screenshots shared by our clients — in their own words.",
       previous: "Previous review",
       next: "Next review",
       carouselAria: "Client review screenshots",
